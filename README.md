@@ -8,6 +8,7 @@ Minimal, fast Arabic home screen for landscape Android head units (built for a 1
 - GPS speedometer + trip (distance, drive time, top speed; auto new trip after 3 h parked)
 - Now-playing card with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
 - Dock of pinned apps + searchable app drawer (long-press to pin/unpin)
+- Weather (Open-Meteo, no API key) with a matching animated wallpaper: sunny, clear night, cloudy, fog, rain, storm with lightning, snow, dust; or pick one fixed, or turn it off
 - Arabic / English interface (switch in Darb settings)
 - Darb settings tile in the dock: theme, accent color, text size, icon size, dock labels, which cards show and their order, which OBD readings show, OBD reader, speed alert, 12/24 h, system bar, reset
 - iOS App Library–style "All apps" icon
