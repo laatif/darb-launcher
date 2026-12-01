@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>درب</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#1f2a40;--tx:#e8edf6;--mu:#8a97ad;--ac:#3fa7ff;--ac2:#0d2a45;--warn:#ff6b4a}
+[data-t=sand]{--bg:#efe8dc;--card:#fbf7f0;--line:#e1d6c3;--tx:#2b2418;--mu:#867a66;--ac:#b5762a;--ac2:#f1e2cb;--warn:#c4412a}
+[data-t=olive]{--bg:#16190f;--card:#20251a;--line:#2e3524;--tx:#eef0e4;--mu:#9aa287;--ac:#c9b26b;--ac2:#3a3a22;--warn:#ff7a4d}
+[data-t=oled]{--bg:#000;--card:#0c0c0c;--line:#1c1c1c;--tx:#f2f2f2;--mu:#7d7d7d;--ac:#38d39f;--ac2:#0d2b21;--warn:#ff5c5c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+/* Everything is sized in rem, and rem follows the screen, so any landscape resolution fits. */
+html{font-size:min(2.3vh,1.25vw)}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Arabic",sans-serif;height:100vh;overflow:hidden;
+  display:grid;grid-template-rows:1fr auto auto;gap:1rem;padding:1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.6rem;padding:1.6rem;min-width:0;position:relative}
+.mu{color:var(--mu)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;background:none;border:0}
+#top{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1rem;min-height:0}
+
+/* clock */
+#clock{display:flex;flex-direction:column;justify-content:space-between}
+#time{font-size:9rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+#ampm{font-size:2.4rem;color:var(--mu);margin-inline-start:.6rem}
+#greg{font-size:1.9rem}#hijri{font-size:1.6rem;margin-top:.3rem}
+#next{display:inline-flex;gap:.8rem;align-items:baseline;background:var(--ac2);color:var(--ac);border-radius:99rem;padding:.6rem 1.3rem;font-size:1.6rem;align-self:flex-start}
+#tools{position:absolute;top:1.2rem;left:1.2rem;display:flex;gap:.6rem}
+#tools button{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:1.7rem}
+
+/* speed */
+#speed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center}
+#kmh{font-size:10rem;font-weight:600;line-height:1}
+#kmh.fast{color:var(--warn)}
+#trip{display:flex;gap:2.2rem;margin-top:1rem;font-size:1.5rem;white-space:nowrap}
+#trip b{display:block;font-size:2.2rem;font-weight:600}
+#reset{position:absolute;top:1rem;left:1rem;color:var(--mu);font-size:1.3rem;padding:.5rem .9rem}
+
+/* media */
+#media{display:flex;flex-direction:column;justify-content:space-between}
+#mApp{font-size:1.4rem}
+#mTitle{font-size:2.6rem;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:.6rem}
+#mArtist{font-size:1.7rem;margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mCtl{display:flex;justify-content:center;gap:2rem;align-items:center;direction:ltr}
+#mCtl button{flex:none;width:5.5rem;height:5.5rem;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:2.3rem}
+#mCtl #mPlay{width:7.5rem;height:7.5rem;background:var(--ac);color:var(--card);font-size:3rem}
+#mPerm{font-size:1.3rem;color:var(--ac);text-decoration:underline;align-self:flex-start}
+
+/* prayers */
+#pray{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;padding:1rem}
+#pray div{text-align:center;border-radius:1rem;padding:.6rem 0}
+#pray span{display:block;font-size:1.35rem;color:var(--mu)}
+#pray b{font-size:2.1rem;font-weight:500}
+#pray .on{background:var(--ac);color:var(--card)}#pray .on span{color:inherit;opacity:.8}
+
+/* dock */
+#dock{display:flex;gap:1rem;padding:1rem;justify-content:space-around;align-items:center}
+.app{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:9rem;font-size:1.3rem;text-align:center}
+.app img,.app i{width:6rem;height:6rem;border-radius:1.6rem;display:grid;place-items:center;font-style:normal;font-size:3rem;background:var(--ac2);color:var(--ac)}
+.app span{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app:active{transform:scale(.92)}
+
+/* overlays */
+.sheet{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:1.6rem;gap:1.2rem;z-index:5}
+.sheet.show{display:flex}
+.bar{display:flex;gap:1rem;align-items:center}
+.bar input{flex:1;font:inherit;font-size:2rem;padding:1rem 1.6rem;border-radius:99rem;border:1px solid var(--line);background:var(--card);color:var(--tx);user-select:text}
+.bar button,.opt{font-size:1.8rem;padding:1rem 1.8rem;border-radius:99rem;background:var(--card);border:1px solid var(--line)}
+#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1.6rem 1rem;align-content:start;padding-top:.5rem}
+#grid .pin img{outline:.35rem solid var(--ac);outline-offset:.2rem}
+#hint{font-size:1.3rem}
+#set .rows{display:grid;gap:1rem;max-width:70rem;overflow-y:auto}
+#set .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.2rem 1.6rem;font-size:1.8rem}
+.chips{display:flex;gap:.6rem}.chips button{padding:.5rem 1.2rem;border-radius:99rem;border:1px solid var(--line)}
+.chips .on{background:var(--ac);color:var(--card);border-color:var(--ac)}
+</style>
+</head>
+<body>
+<section id="top">
+  <div class="card" id="clock">
+    <div id="tools"><button id="bSet" aria-label="الإعدادات">⚙</button></div>
+    <div><span id="time" class="num">--:--</span><span id="ampm"></span></div>
+    <div><div id="greg"></div><div id="hijri" class="mu"></div></div>
+    <div id="next"></div>
+  </div>
+  <div class="card" id="speed">
+    <button id="reset">رحلة جديدة ↺</button>
+    <div id="kmh" class="num">0</div><div class="mu" style="font-size:1.6rem">كم/س</div>
+    <div id="trip">
+      <div><b id="tDist" class="num">0.0</b><span class="mu">كم</span></div>
+      <div><b id="tTime" class="num">0:00</b><span class="mu">مدة القيادة</span></div>
+      <div><b id="tMax" class="num">0</b><span class="mu">أعلى سرعة</span></div>
+    </div>
+  </div>
+  <div class="card" id="media">
+    <div>
+      <div id="mApp" class="mu">الوسائط</div>
+      <div id="mTitle">لا شيء يعمل الآن</div>
+      <div id="mArtist" class="mu"></div>
+    </div>
+    <button id="mPerm" hidden>اسمح بعرض اسم المقطع</button>
+    <div id="mCtl"><button data-c="prev">⏮</button><button id="mPlay" data-c="play">▶</button><button data-c="next">⏭</button></div>
+  </div>
+</section>
+<section class="card" id="pray"></section>
+<section class="card" id="dock"></section>
+
+<div class="sheet" id="drawer">
+  <div class="bar"><input id="q" placeholder="ابحث عن تطبيق…"><button id="dClose">إغلاق</button></div>
+  <div id="hint" class="mu">اضغط لفتح التطبيق · اضغط مطوّلاً لتثبيته في الشريط أو إزالته</div>
+  <div id="grid"></div>
+</div>
+
+<div class="sheet" id="set">
+  <div class="bar"><h2 style="flex:1;font-size:2.6rem">الإعدادات</h2><button id="sClose">إغلاق</button></div>
+  <div class="rows">
+    <div class="row">الثيم<div class="chips" id="themes"></div></div>
+    <div class="row">صيغة الوقت<div class="chips" id="fmt"></div></div>
+    <div class="row">إخفاء شريط النظام<div class="chips" id="imm"></div></div>
+    <div class="row">اجعل «درب» الواجهة الرئيسية<button class="opt" data-s="home">فتح</button></div>
+    <div class="row">عرض اسم المقطع من التطبيقات<button class="opt" data-s="media">فتح</button></div>
+    <div class="row">إعدادات الجهاز<button class="opt" data-s="all">فتح</button></div>
+  </div>
+</div>
+
+<script>
+// ---------- Android bridge (a stand-in when previewed in a desktop browser) ----------
+const A = window.Android || {
+  apps:()=>JSON.stringify([["Google Maps","com.google.android.apps.maps"],["NewPipe","org.schabi.newpipe"],["YouTube","com.google.android.youtube"],["Spotify","com.spotify.music"],["الهاتف","com.android.dialer"],["Waze","com.waze"],["الراديو","com.ts.radio"],["الإعدادات","com.android.settings"],["Chrome","com.android.chrome"],["CarPlay","com.zjinnova.zlink"]].map(([l,p])=>({l,p}))),
+  icon:()=>"",open:p=>console.log("open",p),appInfo(){},settings(){},getImmersive:()=>false,setImmersive(){},
+  media:()=>JSON.stringify({perm:true,title:"سورة الكهف",artist:"مشاري العفاسي",app:"org.schabi.newpipe",playing:true}),mediaCmd(){}
+};
+const $=id=>document.getElementById(id);
+const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+         set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,"0");
+
+// ---------- settings ----------
+const THEMES={night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"};
+let cfg=S.get("cfg",{theme:"night",h24:false});
+function applyCfg(){document.documentElement.dataset.t=cfg.theme;S.set("cfg",cfg);chips();tick();renderPray()}
+function chips(){
+  const mk=(el,opts,cur,fn)=>{el.innerHTML="";for(const[k,v]of opts){const b=document.createElement("button");b.textContent=v;b.className=k===cur?"on":"";b.onclick=()=>fn(k);el.append(b)}};
+  mk($("themes"),Object.entries(THEMES),cfg.theme,k=>{cfg.theme=k;applyCfg()});
+  mk($("fmt"),[[false,"١٢ ساعة"],[true,"٢٤ ساعة"]],cfg.h24,k=>{cfg.h24=k;applyCfg()});
+  const im=A.getImmersive();mk($("imm"),[[true,"نعم"],[false,"لا"]],im,k=>{A.setImmersive(k);chips()});
+}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>A.settings(b.dataset.s));
+$("bSet").onclick=()=>{chips();$("set").classList.add("show")};
+$("sClose").onclick=()=>$("set").classList.remove("show");
+
+// ---------- clock & dates ----------
+const fG=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fH=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+let lastDay="";
+function tick(){
+  const d=new Date(),h=d.getHours();
+  $("time").textContent=cfg.h24?`${pad(h)}:${pad(d.getMinutes())}`:`${h%12||12}:${pad(d.getMinutes())}`;
+  $("ampm").textContent=cfg.h24?"":(h<12?"ص":"م");
+  const day=d.toDateString();
+  if(day!==lastDay){lastDay=day;$("greg").textContent=fG.format(d);$("hijri").textContent=fH.format(d);renderPray()}
+  nextPrayer(d);
+}
+
+// ---------- prayer times: Umm al-Qura method (Fajr 18.5°, Isha 90 min after Maghrib, 120 in Ramadan) ----------
+const MADINAH={lat:24.4672,lng:39.6111};
+let pos=S.get("pos",MADINAH),times=[];
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,fix=(a,b)=>(a%b+b)%b;
+function sun(jd){
+  const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),
+        L=fix(q+1.915*Math.sin(rad(g))+.02*Math.sin(rad(2*g)),360),e=23.439-.00000036*D,
+        RA=fix(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15,24);
+  return{dec:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))),eqt:q/15-RA};
+}
+function prayerTimes(date,{lat,lng}){
+  const y=date.getFullYear(),m=date.getMonth()+1,dd=date.getDate(),tz=-date.getTimezoneOffset()/60;
+  const jd=367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+dd+1721013.5-lng/360;
+  const at=t=>sun(jd+t/24);
+  const noon=t=>fix(12-at(t).eqt,24);
+  const angle=(a,t,ccw)=>{const{dec}=at(t),T=deg(Math.acos((-Math.sin(rad(a))-Math.sin(rad(dec))*Math.sin(rad(lat)))/(Math.cos(rad(dec))*Math.cos(rad(lat)))))/15;return noon(t)+(ccw?-T:T)};
+  const asrAng=t=>{const{dec}=at(t);return -deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-dec))))))};
+  const fajr=angle(18.5,5,1),rise=angle(.833,6,1),dhuhr=noon(12),asr=angle(asrAng(13),13,0),magh=angle(.833,18,0);
+  const ramadan=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(date)==="9";
+  const adj=t=>t+tz-lng/15;
+  const hrs=[fajr,rise,dhuhr+1/60,asr,magh,magh+(ramadan?2:1.5)].map(adj);
+  return hrs.map(h=>{const x=new Date(date);x.setHours(0,0,0,0);return new Date(+x+Math.round(h*60)*60000)});
+}
+const PN=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
+const fmtT=d=>cfg.h24?`${pad(d.getHours())}:${pad(d.getMinutes())}`:`${d.getHours()%12||12}:${pad(d.getMinutes())}`;
+function renderPray(){
+  times=prayerTimes(new Date(),pos);
+  $("pray").innerHTML=times.map((t,i)=>`<div><span>${PN[i]}</span><b class="num">${fmtT(t)}</b></div>`).join("");
+}
+function nextPrayer(now){
+  let i=times.findIndex(t=>t>now),t;
+  if(i<0){const tm=new Date(now);tm.setDate(tm.getDate()+1);t=prayerTimes(tm,pos)[0];i=0}else t=times[i];
+  [...$("pray").children].forEach((c,k)=>c.className=k===i?"on":"");
+  const m=Math.ceil((t-now)/60000);
+  $("next").innerHTML=`${PN[i]} بعد <b class="num">${m>=60?Math.floor(m/60)+":"+pad(m%60):m+" د"}</b>`;
+}
+
+// ---------- GPS speed & trip ----------
+let trip=S.get("trip",{km:0,sec:0,max:0,at:0}),last=null;
+function hav(a,b){const R=6371,dl=rad(b.lat-a.lat),dg=rad(b.lng-a.lng),x=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function showTrip(){
+  $("tDist").textContent=trip.km.toFixed(1);
+  $("tTime").textContent=`${Math.floor(trip.sec/3600)}:${pad(Math.floor(trip.sec/60)%60)}`;
+  $("tMax").textContent=Math.round(trip.max);
+}
+window.onLoc=(kmh,lat,lng,acc)=>{
+  const now=Date.now(),p={lat,lng};
+  if(now-trip.at>3*3600e3)trip={km:0,sec:0,max:0,at:now};   // parked > 3h → new trip
+  if(kmh<0&&last)kmh=hav(last,p)/((now-last.t)/3600e3);
+  kmh=Math.max(0,kmh||0);
+  $("kmh").textContent=Math.round(kmh);$("kmh").classList.toggle("fast",kmh>120);
+  if(acc<40){
+    if(last&&kmh>3){const dt=(now-last.t)/1000;if(dt<10){trip.km+=hav(last,p);trip.sec+=dt}}
+    trip.max=Math.max(trip.max,kmh);last={...p,t:now};
+  }
+  trip.at=now;S.set("trip",trip);showTrip();
+  if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray()}      // moved to a new city → new prayer times
+};
+$("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
+
+// ---------- media ----------
+let mediaApp="";
+function pollMedia(){
+  let m={};try{m=JSON.parse(A.media())}catch(e){}
+  $("mPerm").hidden=!!m.perm;
+  mediaApp=m.app||"";
+  $("mTitle").textContent=m.title||"لا شيء يعمل الآن";
+  $("mArtist").textContent=m.artist||"";
+  $("mApp").textContent=m.app?(apps.find(a=>a.p===m.app)||{l:"الوسائط"}).l:"الوسائط";
+  $("mPlay").textContent=m.playing?"⏸":"▶";
+}
+document.querySelectorAll("#mCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
+$("mTitle").onclick=()=>mediaApp&&A.open(mediaApp);
+$("mPerm").onclick=()=>A.settings("media");
+
+// ---------- apps: dock + drawer ----------
+let apps=[];
+const icons={};
+const ic=p=>icons[p]??=A.icon(p);
+const PREF=["com.google.android.apps.maps","com.waze","org.schabi.newpipe","com.google.android.youtube","com.spotify.music","com.android.dialer","com.zjinnova.zlink","com.android.chrome"];
+function tile(a,extra=""){
+  const src=ic(a.p);
+  return `<button class="app ${extra}" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`;
+}
+function longPress(el,fn){let t;el.addEventListener("touchstart",e=>{t=setTimeout(()=>{t=null;fn(e)},550)},{passive:true});
+  const end=e=>{if(t===null){e.preventDefault()}clearTimeout(t)};el.addEventListener("touchend",end);el.addEventListener("touchmove",()=>clearTimeout(t),{passive:true});
+  el.addEventListener("contextmenu",e=>{e.preventDefault();if(!("ontouchstart" in window))fn(e)})}
+function loadApps(){
+  try{apps=JSON.parse(A.apps())}catch(e){apps=[]}
+  let pins=S.get("pins",null);
+  if(!pins)pins=PREF.filter(p=>apps.some(a=>a.p===p)).slice(0,7);
+  pins=pins.filter(p=>apps.some(a=>a.p===p));S.set("pins",pins);
+  renderDock();if($("drawer").classList.contains("show"))renderGrid();
+}
+function renderDock(){
+  const pins=S.get("pins",[]);
+  $("dock").innerHTML=pins.map(p=>tile(apps.find(a=>a.p===p))).join("")+
+    `<button class="app" id="allApps"><i>▦</i><span>كل التطبيقات</span></button>`;
+  $("allApps").onclick=openDrawer;
+}
+function renderGrid(){
+  const q=$("q").value.trim().toLowerCase(),pins=S.get("pins",[]);
+  $("grid").innerHTML=apps.filter(a=>!q||a.l.toLowerCase().includes(q)||a.p.includes(q)).map(a=>tile(a,pins.includes(a.p)?"pin":"")).join("");
+}
+function togglePin(p){
+  let pins=S.get("pins",[]);
+  pins=pins.includes(p)?pins.filter(x=>x!==p):pins.length>=9?pins:[...pins,p];
+  S.set("pins",pins);renderDock();renderGrid();
+}
+function openDrawer(){$("q").value="";renderGrid();$("drawer").classList.add("show")}
+function closeAll(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("show"))}
+$("dClose").onclick=closeAll;
+$("q").oninput=renderGrid;
+for(const box of[$("dock"),$("grid")]){
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){A.open(b.dataset.p);closeAll()}});
+  longPress(box,e=>{const b=e.target.closest("[data-p]");if(b)togglePin(b.dataset.p)});
+}
+window.onBack=closeAll;
+window.onResumeApp=()=>{loadApps();tick();pollMedia()};
+
+// ---------- start ----------
+applyCfg();loadApps();showTrip();pollMedia();
+setInterval(tick,1000);setInterval(pollMedia,2000);
+</script>
+</body>
+</html>

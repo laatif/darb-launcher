@@ -1,0 +1,41 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+
+      - name: Restore signing key
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/darb.jks
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/darb.jks" >> $GITHUB_ENV
+
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: darb
+        run: gradle assembleRelease --no-daemon
+
+      - run: cp app/build/outputs/apk/release/app-release.apk Darb.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Darb, path: Darb.apk }
+      - name: Publish as "latest" release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest Darb.apk -t "Darb build ${{ github.run_number }}" -n "Install Darb.apk on the head unit."

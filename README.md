@@ -1,0 +1,24 @@
+# درب — Darb car launcher
+
+Minimal, fast Arabic home screen for landscape Android head units (built for a 14.6" TS10 / UIS7862; scales to any landscape resolution).
+
+- Clock, Gregorian + Umm al-Qura Hijri date
+- Prayer times (Umm al-Qura method), follow your GPS location, Madinah by default
+- GPS speedometer + trip (distance, drive time, top speed; auto new trip after 3 h parked)
+- Now-playing card with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
+- Dock of pinned apps + searchable app drawer (long-press to pin/unpin)
+- 4 themes: ليلي، رملي، زيتي، أسود
+
+## Structure
+- `app/src/main/assets/index.html` — the whole UI (HTML/CSS/JS). Open it in a desktop browser to preview with fake data.
+- `Bridge.kt` — what the UI can call as `window.Android` (apps, icons, open, media, settings, immersive).
+- `MainActivity.kt` — full-screen WebView registered as a HOME launcher; pushes GPS fixes to `onLoc()`.
+
+## Build
+Every push to `main` builds a signed APK via GitHub Actions and publishes it as the `latest` release.
+Signing uses the repo secrets `KEYSTORE_B64` and `KEYSTORE_PASSWORD` (keep the same key so updates install over the old version).
+
+## First run on the head unit
+1. Install `Darb.apk`, open it, allow location.
+2. Settings ⚙ → «اجعل درب الواجهة الرئيسية» → choose Darb.
+3. Settings ⚙ → «عرض اسم المقطع» → enable Darb (shows the song/video title; buttons work without it).
