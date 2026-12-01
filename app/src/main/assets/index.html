@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>درب</title>
+<title>Darb</title>
 <style>
-:root{--bg:#0b1220;--card:#131c2e;--line:#1f2a40;--tx:#e8edf6;--mu:#8a97ad;--ac:#3fa7ff;--ac2:#0d2a45;--warn:#ff6b4a}
+:root{--bg:#0b1220;--card:#131c2e;--line:#1f2a40;--tx:#e8edf6;--mu:#8a97ad;--ac:#3fa7ff;--ac2:#0d2a45;--warn:#ff6b4a;--z:1;--ico:6rem}
 [data-t=sand]{--bg:#efe8dc;--card:#fbf7f0;--line:#e1d6c3;--tx:#2b2418;--mu:#867a66;--ac:#b5762a;--ac2:#f1e2cb;--warn:#c4412a}
 [data-t=olive]{--bg:#16190f;--card:#20251a;--line:#2e3524;--tx:#eef0e4;--mu:#9aa287;--ac:#c9b26b;--ac2:#3a3a22;--warn:#ff7a4d}
 [data-t=oled]{--bg:#000;--card:#0c0c0c;--line:#1c1c1c;--tx:#f2f2f2;--mu:#7d7d7d;--ac:#38d39f;--ac2:#0d2b21;--warn:#ff5c5c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-/* Everything is sized in rem, and rem follows the screen, so any landscape resolution fits. */
-html{font-size:min(2.3vh,1.25vw)}
+/* Everything is sized in rem; rem follows the screen size × the text-size setting. */
+html{font-size:calc(min(2.3vh,1.25vw)*var(--z))}
 body{background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Arabic",sans-serif;height:100vh;overflow:hidden;
-  display:grid;grid-template-rows:1fr auto auto;gap:1rem;padding:1.2rem}
+  display:flex;flex-direction:column;gap:1rem;padding:1.2rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.6rem;padding:1.6rem;min-width:0;position:relative}
 .mu{color:var(--mu)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 button{font:inherit;color:inherit;background:none;border:0}
-#top{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1rem;min-height:0}
+[hidden]{display:none!important}
+#top{flex:1;display:grid;gap:1rem;min-height:0}
 
 /* clock */
 #clock{display:flex;flex-direction:column;justify-content:space-between}
@@ -26,8 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #ampm{font-size:2.4rem;color:var(--mu);margin-inline-start:.6rem}
 #greg{font-size:1.9rem}#hijri{font-size:1.6rem;margin-top:.3rem}
 #next{display:inline-flex;gap:.8rem;align-items:baseline;background:var(--ac2);color:var(--ac);border-radius:99rem;padding:.6rem 1.3rem;font-size:1.6rem;align-self:flex-start}
-#tools{position:absolute;top:1.2rem;left:1.2rem;display:flex;gap:.6rem}
-#tools button{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:1.7rem}
+
 
 /* speed */
 #speed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center}
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #kmh.fast{color:var(--warn)}
 #trip{display:flex;gap:2.2rem;margin-top:1rem;font-size:1.5rem;white-space:nowrap}
 #trip b{display:block;font-size:2.2rem;font-weight:600}
-#reset{position:absolute;top:1rem;left:1rem;color:var(--mu);font-size:1.3rem;padding:.5rem .9rem}
+#reset{position:absolute;top:1rem;inset-inline-start:1rem;color:var(--mu);font-size:1.3rem;padding:.5rem .9rem}
 
 /* media */
 #media{display:flex;flex-direction:column;justify-content:space-between}
@@ -48,8 +48,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 #mPerm{font-size:1.3rem;color:var(--ac);text-decoration:underline;align-self:flex-start}
 
 /* OBD */
-#obd{display:grid;grid-template-columns:auto repeat(7,1fr);gap:.8rem;padding:1rem;align-items:center}
-#obd>div{text-align:center}
+#obd{display:flex;gap:.8rem;padding:1rem;align-items:center}
+#obd>div{flex:1;text-align:center}
 #obd span{display:block;font-size:1.35rem;color:var(--mu);white-space:nowrap}
 #obd i{font-style:normal;font-size:1.4rem;color:var(--mu)}
 #obd b{font-size:2.3rem;font-weight:500}
@@ -59,9 +59,10 @@ button{font:inherit;color:inherit;background:none;border:0}
 
 /* dock */
 #dock{display:flex;gap:1rem;padding:1rem;justify-content:space-around;align-items:center}
-.app{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:9rem;font-size:1.3rem;text-align:center}
-.app img,.app i{width:6rem;height:6rem;border-radius:1.6rem;display:grid;place-items:center;font-style:normal;font-size:3rem;background:var(--ac2);color:var(--ac)}
+.app{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:calc(var(--ico) + 3rem);font-size:1.3rem;text-align:center}
+.app img,.app i,.app svg{width:var(--ico);height:var(--ico);border-radius:22%;display:grid;place-items:center;font-style:normal;font-size:calc(var(--ico)/2);background:var(--ac2);color:var(--ac)}
 .app span{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nolabels #dock .app span{display:none}
 .app:active{transform:scale(.92)}
 
 /* overlays */
@@ -73,76 +74,64 @@ button{font:inherit;color:inherit;background:none;border:0}
 #grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1.6rem 1rem;align-content:start;padding-top:.5rem}
 #grid .pin img{outline:.35rem solid var(--ac);outline-offset:.2rem}
 #hint{font-size:1.3rem}
-#set .rows{display:grid;gap:1rem;max-width:70rem;overflow-y:auto}
-#set .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.2rem 1.6rem;font-size:1.8rem}
-.chips{display:flex;gap:.6rem}.chips button{padding:.5rem 1.2rem;border-radius:99rem;border:1px solid var(--line)}
+#rows{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-content:start}
+#rows h3{grid-column:1/-1;font-size:1.6rem;color:var(--ac);margin-top:.8rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.1rem 1.4rem;font-size:1.7rem}
+.row.wide{grid-column:1/-1}
+.row small{display:block;font-size:1.2rem;color:var(--mu)}
+.chips{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
+.chips button{padding:.5rem 1.2rem;border-radius:99rem;border:1px solid var(--line);font-size:1.5rem}
 .chips .on{background:var(--ac);color:var(--card);border-color:var(--ac)}
+.dot{width:3rem;height:3rem;border-radius:50%!important;padding:0!important}
+.dot.on{outline:.3rem solid var(--tx);outline-offset:.2rem}
 </style>
 </head>
 <body>
 <section id="top">
   <div class="card" id="clock">
-    <div id="tools"><button id="bSet" aria-label="الإعدادات">⚙</button></div>
     <div><span id="time" class="num">--:--</span><span id="ampm"></span></div>
     <div><div id="greg"></div><div id="hijri" class="mu"></div></div>
     <div id="next"></div>
   </div>
   <div class="card" id="speed">
-    <button id="reset">رحلة جديدة ↺</button>
-    <div id="kmh" class="num">0</div><div class="mu" style="font-size:1.6rem">كم/س</div>
+    <button id="reset" data-i="newTrip"></button>
+    <div id="kmh" class="num">0</div><div class="mu" style="font-size:1.6rem" data-i="kmh"></div>
     <div id="trip">
-      <div><b id="tDist" class="num">0.0</b><span class="mu">كم</span></div>
-      <div><b id="tTime" class="num">0:00</b><span class="mu">مدة القيادة</span></div>
-      <div><b id="tMax" class="num">0</b><span class="mu">أعلى سرعة</span></div>
+      <div><b id="tDist" class="num">0.0</b><span class="mu" data-i="km"></span></div>
+      <div><b id="tTime" class="num">0:00</b><span class="mu" data-i="driveTime"></span></div>
+      <div><b id="tMax" class="num">0</b><span class="mu" data-i="topSpeed"></span></div>
     </div>
   </div>
   <div class="card" id="media">
     <div>
-      <div id="mApp" class="mu">الوسائط</div>
-      <div id="mTitle">لا شيء يعمل الآن</div>
+      <div id="mApp" class="mu"></div>
+      <div id="mTitle"></div>
       <div id="mArtist" class="mu"></div>
     </div>
-    <button id="mPerm" hidden>اسمح بعرض اسم المقطع</button>
+    <button id="mPerm" data-i="mPerm" hidden></button>
     <div id="mCtl"><button data-c="prev">⏮</button><button id="mPlay" data-c="play">▶</button><button data-c="next">⏭</button></div>
   </div>
 </section>
-<section class="card off" id="obd">
-  <button id="obdSt">OBD غير متصل</button>
-  <div><b id="o_rpm" class="num">--</b><span>الدورات</span></div>
-  <div><b id="o_coolant" class="num">--</b><span>حرارة المحرك</span></div>
-  <div><b id="o_volt" class="num">--</b><span>البطارية</span></div>
-  <div><b id="o_fuel" class="num">--</b><span>الوقود</span></div>
-  <div><b id="o_load" class="num">--</b><span>حمل المحرك</span></div>
-  <div><b id="o_throttle" class="num">--</b><span>الدواسة</span></div>
-  <div><b id="o_intake" class="num">--</b><span>حرارة الهواء</span></div>
-</section>
+<section class="card off" id="obd"><button id="obdSt"></button></section>
 <section class="card" id="dock"></section>
 
 <div class="sheet" id="drawer">
-  <div class="bar"><input id="q" placeholder="ابحث عن تطبيق…"><button id="dClose">إغلاق</button></div>
-  <div id="hint" class="mu">اضغط لفتح التطبيق · اضغط مطوّلاً لتثبيته في الشريط أو إزالته</div>
+  <div class="bar"><input id="q"><button id="dClose" data-i="close"></button></div>
+  <div id="hint" class="mu" data-i="hint"></div>
   <div id="grid"></div>
 </div>
 
 <div class="sheet" id="set">
-  <div class="bar"><h2 style="flex:1;font-size:2.6rem">الإعدادات</h2><button id="sClose">إغلاق</button></div>
-  <div class="rows">
-    <div class="row">الثيم<div class="chips" id="themes"></div></div>
-    <div class="row">قارئ OBD<div class="chips" id="obdDev"></div></div>
-    <div class="row">صيغة الوقت<div class="chips" id="fmt"></div></div>
-    <div class="row">إخفاء شريط النظام<div class="chips" id="imm"></div></div>
-    <div class="row">اجعل «درب» الواجهة الرئيسية<button class="opt" data-s="home">فتح</button></div>
-    <div class="row">عرض اسم المقطع من التطبيقات<button class="opt" data-s="media">فتح</button></div>
-    <div class="row">إعدادات الجهاز<button class="opt" data-s="all">فتح</button></div>
-  </div>
+  <div class="bar"><h2 style="flex:1;font-size:2.6rem" data-i="settings"></h2><button id="sClose" data-i="close"></button></div>
+  <div id="rows"></div>
 </div>
 
 <script>
 // ---------- Android bridge (a stand-in when previewed in a desktop browser) ----------
-const A = window.Android || {
-  apps:()=>JSON.stringify([["Google Maps","com.google.android.apps.maps"],["YouTube","app.morphe.android.youtube"],["YouTube","com.google.android.youtube"],["Spotify","com.spotify.music"],["الهاتف","com.android.dialer"],["Waze","com.waze"],["الراديو","com.ts.radio"],["الإعدادات","com.android.settings"],["Chrome","com.android.chrome"],["CarPlay","com.zjinnova.zlink"]].map(([l,p])=>({l,p}))),
+var A = window.Android || {
+  apps:()=>JSON.stringify([["Google Maps","com.google.android.apps.maps"],["YouTube","app.morphe.android.youtube"],["Spotify","com.spotify.music"],["Phone","com.android.dialer"],["Waze","com.waze"],["Radio","com.ts.radio"],["Settings","com.android.settings"],["Chrome","com.android.chrome"],["CarPlay","com.zjinnova.zlink"]].map(([l,p])=>({l,p}))),
   icon:()=>"",open:p=>console.log("open",p),appInfo(){},settings(){},getImmersive:()=>false,setImmersive(){},
-  obdDevices:()=>JSON.stringify([{n:"OBDII",a:"00:1D:A5:68:98:8B"},{n:"iPhone",a:"x"}]),obdGet:()=>"00:1D:A5:68:98:8B",obdSet(){},
+  obdDevices:()=>JSON.stringify([{n:"OBDII",a:"00:1D:A5:68:98:8B"}]),obdGet:()=>"00:1D:A5:68:98:8B",obdSet(){},
   media:()=>JSON.stringify({perm:true,title:"سورة الكهف",artist:"مشاري العفاسي",app:"app.morphe.android.youtube",playing:true}),mediaCmd(){}
 };
 const $=id=>document.getElementById(id);
@@ -150,30 +139,141 @@ const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.p
          set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pad=n=>String(n).padStart(2,"0");
 
+// ---------- language ----------
+const L={
+ar:{darbSet:"إعدادات درب",settings:"الإعدادات",close:"إغلاق",newTrip:"رحلة جديدة ↺",kmh:"كم/س",km:"كم",driveTime:"مدة القيادة",topSpeed:"أعلى سرعة",
+  media:"الوسائط",nothing:"لا شيء يعمل الآن",mPerm:"اسمح بعرض اسم المقطع",allApps:"كل التطبيقات",search:"ابحث عن تطبيق…",
+  hint:"اضغط لفتح التطبيق · اضغط مطوّلاً لتثبيته في الشريط أو إزالته",
+  rpm:"الدورات",coolant:"حرارة المحرك",volt:"البطارية",fuel:"الوقود",load:"حمل المحرك",throttle:"الدواسة",intake:"حرارة الهواء",
+  on:"OBD متصل",connecting:"جاري الاتصال…",off:"OBD غير متصل",
+  prayers:["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"],in:"بعد",min:"د",am:"ص",pm:"م",
+  gLook:"المظهر",gHome:"الشاشة الرئيسية",gCar:"السيارة",gSys:"النظام",
+  lang:"اللغة",theme:"الثيم",accent:"لون التمييز",textSize:"حجم الخط",iconSize:"حجم الأيقونات",labels:"أسماء التطبيقات في الشريط",
+  cards:"البطاقات الظاهرة",order:"ترتيب البطاقات",orderHint:"اضغط بطاقة لتقديمها خطوة",gauges:"قراءات OBD الظاهرة",
+  reader:"قارئ OBD",speedWarn:"تنبيه السرعة (أحمر فوق)",timeFmt:"صيغة الوقت",immersive:"إخفاء شريط النظام",
+  setHome:"اجعل «درب» الواجهة الرئيسية",mediaAccess:"عرض اسم المقطع من التطبيقات",device:"إعدادات الجهاز",reset:"استرجاع الإعدادات الأصلية",
+  open:"فتح",yes:"نعم",no:"لا",none:"إيقاف",auto:"تلقائي",S:"صغير",M:"متوسط",L:"كبير",h12:"١٢ ساعة",h24:"٢٤ ساعة",
+  clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
+  themes:{night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
+en:{darbSet:"Darb settings",settings:"Settings",close:"Close",newTrip:"New trip ↺",kmh:"km/h",km:"km",driveTime:"Drive time",topSpeed:"Top speed",
+  media:"Media",nothing:"Nothing playing",mPerm:"Allow showing the track title",allApps:"All apps",search:"Search apps…",
+  hint:"Tap to open · long-press to pin to or unpin from the dock",
+  rpm:"RPM",coolant:"Coolant",volt:"Battery",fuel:"Fuel",load:"Engine load",throttle:"Throttle",intake:"Intake air",
+  on:"OBD connected",connecting:"Connecting…",off:"OBD offline",
+  prayers:["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],in:"in",min:"min",am:"AM",pm:"PM",
+  gLook:"Look",gHome:"Home screen",gCar:"Car",gSys:"System",
+  lang:"Language",theme:"Theme",accent:"Accent color",textSize:"Text size",iconSize:"Icon size",labels:"App names in dock",
+  cards:"Visible cards",order:"Card order",orderHint:"Tap a card to move it one step earlier",gauges:"Visible OBD readings",
+  reader:"OBD reader",speedWarn:"Speed alert (red above)",timeFmt:"Time format",immersive:"Hide system bar",
+  setHome:"Make Darb the home screen",mediaAccess:"Show track titles from apps",device:"Device settings",reset:"Reset to defaults",
+  open:"Open",yes:"Yes",no:"No",none:"Off",auto:"Auto",S:"Small",M:"Medium",L:"Large",h12:"12-hour",h24:"24-hour",
+  clock:"Clock",speed:"Speed",obd:"OBD",next:"Next prayer",
+  themes:{night:"Night",sand:"Sand",olive:"Olive",oled:"Black"}}};
+let t=L.ar;
+
 // ---------- settings ----------
-const THEMES={night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"};
-let cfg=S.get("cfg",{theme:"night",h24:false});
-function applyCfg(){document.documentElement.dataset.t=cfg.theme;S.set("cfg",cfg);chips();tick();renderPray()}
-function chips(){
-  const mk=(el,opts,cur,fn)=>{el.innerHTML="";for(const[k,v]of opts){const b=document.createElement("button");b.textContent=v;b.className=k===cur?"on":"";b.onclick=()=>fn(k);el.append(b)}};
-  mk($("themes"),Object.entries(THEMES),cfg.theme,k=>{cfg.theme=k;applyCfg()});
-  mk($("fmt"),[[false,"١٢ ساعة"],[true,"٢٤ ساعة"]],cfg.h24,k=>{cfg.h24=k;applyCfg()});
-  const im=A.getImmersive();mk($("imm"),[[true,"نعم"],[false,"لا"]],im,k=>{A.setImmersive(k);chips()});
+const GAUGES=["rpm","coolant","volt","fuel","load","throttle","intake"];
+const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false,warn:120,
+  order:["clock","speed","media"],hide:[],gauges:GAUGES.slice()};
+let cfg=Object.assign({},DEF,S.get("cfg",{}));
+const ACCENTS=["","#3fa7ff","#38d39f","#c9b26b","#ff8a3d","#ff5c8a","#a78bfa"];
+const ZOOM={S:.88,M:1,L:1.14},ICO={S:"4.8rem",M:"6rem",L:"7.4rem"};
+
+function applyCfg(){
+  S.set("cfg",cfg);
+  t=L[cfg.lang];
+  const h=document.documentElement,st=h.style;
+  h.lang=cfg.lang;h.dir=cfg.lang==="ar"?"rtl":"ltr";h.dataset.t=cfg.theme;
+  st.setProperty("--z",ZOOM[cfg.z]);st.setProperty("--ico",ICO[cfg.ico]);
+  if(cfg.accent){st.setProperty("--ac",cfg.accent);st.setProperty("--ac2",cfg.accent+"2e")}
+  else{st.removeProperty("--ac");st.removeProperty("--ac2")}
+  document.body.classList.toggle("nolabels",!cfg.labels);
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
+  $("q").placeholder=t.search;
+  // top cards: order + visibility; the clock gets a little more room
+  const vis=cfg.order.filter(c=>!cfg.hide.includes(c));
+  cfg.order.forEach(c=>{$(c).hidden=!vis.includes(c);$(c).style.order=vis.indexOf(c)});
+  $("top").hidden=!vis.length;
+  $("top").style.gridTemplateColumns=vis.map(c=>c==="clock"?"1.35fr":"1fr").join(" ");
+  $("obd").hidden=cfg.hide.includes("obd");
+  $("next").hidden=cfg.hide.includes("next");
+  buildObd();lastDay="";tick();renderDock();pollMedia();onObdStatus(obdState);
+  if($("set").classList.contains("show"))buildSettings();
 }
-document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>A.settings(b.dataset.s));
-$("bSet").onclick=()=>{chips();obdChips();$("set").classList.add("show")};
+
+function buildSettings(){
+  const rows=$("rows");rows.innerHTML="";
+  const head=k=>{const h=document.createElement("h3");h.textContent=t[k];rows.append(h)};
+  const row=(label,el,wide,sub)=>{const r=document.createElement("div");r.className="row"+(wide?" wide":"");
+    r.innerHTML=`<div>${label}${sub?`<small>${sub}</small>`:""}</div>`;r.append(el);rows.append(r)};
+  // one-choice chips
+  const pick=(key,opts,label,wide,fn)=>{const c=document.createElement("div");c.className="chips";
+    for(const[v,txt]of opts){const b=document.createElement("button");b.textContent=txt;if(v===cfg[key])b.className="on";
+      b.onclick=()=>{cfg[key]=v;if(fn)fn(v);applyCfg()};c.append(b)}
+    row(t[label],c,wide)};
+  // many-choice chips stored as a "hidden" list or a "shown" list
+  const multi=(list,items,label,shownList,wide)=>{const c=document.createElement("div");c.className="chips";
+    for(const k of items){const b=document.createElement("button");b.textContent=t[k];
+      const on=shownList?cfg[list].includes(k):!cfg[list].includes(k);if(on)b.className="on";
+      b.onclick=()=>{const has=cfg[list].includes(k);cfg[list]=has?cfg[list].filter(x=>x!==k):cfg[list].concat(k);
+        if(shownList)cfg[list]=items.filter(x=>cfg[list].includes(x));applyCfg()};c.append(b)}
+    row(t[label],c,wide)};
+  const btn=(label,act)=>{const b=document.createElement("button");b.className="opt";b.textContent=t.open;b.onclick=()=>A.settings(act);row(t[label],b)};
+
+  head("gLook");
+  pick("lang",[["ar","العربية"],["en","English"]],"lang");
+  pick("theme",Object.entries(t.themes),"theme");
+  {const c=document.createElement("div");c.className="chips";
+   for(const a of ACCENTS){const b=document.createElement("button");b.className="dot"+(a===cfg.accent?" on":"");
+     b.style.background=a||"var(--card)";if(!a)b.textContent="A";b.onclick=()=>{cfg.accent=a;applyCfg()};c.append(b)}
+   row(t.accent,c)}
+  pick("z",[["S",t.S],["M",t.M],["L",t.L]],"textSize");
+
+  head("gHome");
+  multi("hide",["clock","speed","media","obd","next"],"cards",false,true);
+  {const c=document.createElement("div");c.className="chips";
+   cfg.order.forEach((k,i)=>{const b=document.createElement("button");b.textContent=(i+1)+". "+t[k];
+     b.onclick=()=>{if(i){const o=cfg.order.slice();[o[i-1],o[i]]=[o[i],o[i-1]];cfg.order=o;applyCfg()}};c.append(b)});
+   row(t.order,c,false,t.orderHint)}
+  pick("ico",[["S",t.S],["M",t.M],["L",t.L]],"iconSize");
+  pick("labels",[[true,t.yes],[false,t.no]],"labels");
+  pick("h24",[[false,t.h12],[true,t.h24]],"timeFmt");
+
+  head("gCar");
+  {let devs=[];try{devs=JSON.parse(A.obdDevices())}catch(e){}
+   const cur=A.obdGet(),c=document.createElement("div");c.className="chips";
+   for(const[k,v]of devs.map(d=>[d.a,d.n]).concat([["wifi","Wi‑Fi"],["",t.none]])){
+     const b=document.createElement("button");b.textContent=v;if(k===cur)b.className="on";
+     b.onclick=()=>{A.obdSet(k);if(!k)onObdStatus("off");buildSettings()};c.append(b)}
+   row(t.reader,c)}
+  pick("warn",[[0,t.none],[100,"100"],[120,"120"],[140,"140"]],"speedWarn");
+  multi("gauges",GAUGES,"gauges",true,true);
+
+  head("gSys");
+  {const c=document.createElement("div");c.className="chips";const im=A.getImmersive();
+   for(const[v,txt]of[[true,t.yes],[false,t.no]]){const b=document.createElement("button");b.textContent=txt;if(v===im)b.className="on";
+     b.onclick=()=>{A.setImmersive(v);buildSettings()};c.append(b)}
+   row(t.immersive,c)}
+  btn("setHome","home");btn("mediaAccess","media");btn("device","all");
+  {const b=document.createElement("button");b.className="opt";b.textContent="↺";
+   b.onclick=()=>{cfg=Object.assign({},DEF,{lang:cfg.lang});applyCfg()};row(t.reset,b)}
+}
+function openSettings(){buildSettings();$("set").classList.add("show")}
 $("sClose").onclick=()=>$("set").classList.remove("show");
 
 // ---------- clock & dates ----------
-const fG=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const fH=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});
 let lastDay="";
 function tick(){
   const d=new Date(),h=d.getHours();
   $("time").textContent=cfg.h24?`${pad(h)}:${pad(d.getMinutes())}`:`${h%12||12}:${pad(d.getMinutes())}`;
-  $("ampm").textContent=cfg.h24?"":(h<12?"ص":"م");
-  const day=d.toDateString();
-  if(day!==lastDay){lastDay=day;$("greg").textContent=fG.format(d);$("hijri").textContent=fH.format(d);renderPray()}
+  $("ampm").textContent=cfg.h24?"":(h<12?t.am:t.pm);
+  const day=d.toDateString()+cfg.lang;
+  if(day!==lastDay){
+    lastDay=day;const loc=cfg.lang==="ar"?"ar-SA":"en-GB";
+    $("greg").textContent=new Intl.DateTimeFormat(loc+"-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);
+    $("hijri").textContent=new Intl.DateTimeFormat(loc+"-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(d);
+    renderPray();
+  }
   nextPrayer(d);
 }
 
@@ -200,15 +300,14 @@ function prayerTimes(date,{lat,lng}){
   const hrs=[fajr,rise,dhuhr+1/60,asr,magh,magh+(ramadan?2:1.5)].map(adj);
   return hrs.map(h=>{const x=new Date(date);x.setHours(0,0,0,0);return new Date(+x+Math.round(h*60)*60000)});
 }
-const PN=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
 function renderPray(){
   times=prayerTimes(new Date(),pos);
 }
 function nextPrayer(now){
-  let i=times.findIndex(t=>t>now),t;
-  if(i<0){const tm=new Date(now);tm.setDate(tm.getDate()+1);t=prayerTimes(tm,pos)[0];i=0}else t=times[i];
-  const m=Math.ceil((t-now)/60000);
-  $("next").innerHTML=`${PN[i]} بعد <b class="num">${m>=60?Math.floor(m/60)+":"+pad(m%60):m+" د"}</b>`;
+  let i=times.findIndex(x=>x>now),at;
+  if(i<0){const tm=new Date(now);tm.setDate(tm.getDate()+1);at=prayerTimes(tm,pos)[0];i=0}else at=times[i];
+  const m=Math.ceil((at-now)/60000);
+  $("next").innerHTML=`${t.prayers[i]} ${t.in} <b class="num">${m>=60?Math.floor(m/60)+":"+pad(m%60):m+" "+t.min}</b>`;
 }
 
 // ---------- GPS speed & trip ----------
@@ -224,40 +323,34 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   if(now-trip.at>3*3600e3)trip={km:0,sec:0,max:0,at:now};   // parked > 3h → new trip
   if(kmh<0&&last)kmh=hav(last,p)/((now-last.t)/3600e3);
   kmh=Math.max(0,kmh||0);
-  if(Date.now()-obdAt>3000)showSpeed(kmh);       // OBD speed wins when connected
+  if(now-obdAt>3000)showSpeed(kmh);                          // OBD speed wins when connected
   if(acc<40){
     if(last&&kmh>3){const dt=(now-last.t)/1000;if(dt<10){trip.km+=hav(last,p);trip.sec+=dt}}
-    trip.max=Math.max(trip.max,kmh);last={...p,t:now};
+    trip.max=Math.max(trip.max,kmh);last={lat,lng,t:now};
   }
   trip.at=now;S.set("trip",trip);showTrip();
-  if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray()}      // moved to a new city → new prayer times
+  if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray()}    // new city → new prayer times
 };
-function showSpeed(v){$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",v>120)}
+function showSpeed(v){$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",cfg.warn>0&&v>cfg.warn)}
+$("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
 
 // ---------- OBD (ELM327 via Android) ----------
-let obdAt=0;const UNIT={rpm:"",coolant:"°",volt:"V",fuel:"%",load:"%",throttle:"%",intake:"°"};
+let obdAt=0,obdState="off",obdLast={};
+const UNIT={rpm:"",coolant:"°",volt:"V",fuel:"%",load:"%",throttle:"%",intake:"°"};
+function buildObd(){
+  const o=$("obd");o.querySelectorAll("div").forEach(d=>d.remove());
+  for(const k of cfg.gauges){const d=document.createElement("div");d.innerHTML=`<b id="o_${k}" class="num">--</b><span>${t[k]}</span>`;o.append(d)}
+  if(obdAt)onObd(obdLast);
+}
 window.onObd=d=>{
-  obdAt=Date.now();$("obd").classList.remove("off");
-  for(const k of["rpm","coolant","volt","fuel","load","throttle","intake"])$("o_"+k).innerHTML=d[k]==null?"--":(k==="volt"?d[k].toFixed(1):d[k])+`<i>${UNIT[k]}</i>`;
-  $("o_coolant").classList.toggle("warn",d.coolant>105);
-  $("o_volt").classList.toggle("warn",d.volt!=null&&(d.volt<11.8||d.volt>15));
+  obdLast=d;obdAt=Date.now();$("obd").classList.remove("off");
+  for(const k of cfg.gauges)$("o_"+k).innerHTML=d[k]==null?"--":(k==="volt"?d[k].toFixed(1):d[k])+`<i>${UNIT[k]}</i>`;
+  if($("o_coolant"))$("o_coolant").classList.toggle("warn",d.coolant>105);
+  if($("o_volt"))$("o_volt").classList.toggle("warn",d.volt!=null&&(d.volt<11.8||d.volt>15));
   if(d.speed!=null)showSpeed(d.speed);
 };
-window.onObdStatus=st=>{
-  $("obdSt").textContent={on:"OBD متصل",connecting:"جاري الاتصال…",off:"OBD غير متصل"}[st];
-  if(st!=="on")$("obd").classList.add("off");
-};
-function obdChips(){
-  let devs=[];try{devs=JSON.parse(A.obdDevices())}catch(e){}
-  const cur=A.obdGet(),el=$("obdDev");el.innerHTML="";
-  for(const[k,v]of[...devs.map(d=>[d.a,d.n]),["wifi","Wi‑Fi"],["","إيقاف"]]){
-    const b=document.createElement("button");b.textContent=v;b.className=k===cur?"on":"";
-    b.onclick=()=>{A.obdSet(k);if(!k)onObdStatus("off");obdChips()};el.append(b);
-  }
-}
-$("obdSt").onclick=()=>{chips();obdChips();$("set").classList.add("show")};
-
-$("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
+window.onObdStatus=st=>{obdState=st;$("obdSt").textContent=t[st];if(st!=="on")$("obd").classList.add("off")};
+$("obdSt").onclick=openSettings;
 
 // ---------- media ----------
 let mediaApp="";
@@ -265,9 +358,10 @@ function pollMedia(){
   let m={};try{m=JSON.parse(A.media())}catch(e){}
   $("mPerm").hidden=!!m.perm;
   mediaApp=m.app||"";
-  $("mTitle").textContent=m.title||"لا شيء يعمل الآن";
+  $("mTitle").textContent=m.title||t.nothing;
   $("mArtist").textContent=m.artist||"";
-  $("mApp").textContent=m.app?(apps.find(a=>a.p===m.app)||{l:"الوسائط"}).l:"الوسائط";
+  const a=m.app&&apps.find(x=>x.p===m.app);
+  $("mApp").textContent=a?a.l:t.media;
   $("mPlay").textContent=m.playing?"⏸":"▶";
 }
 document.querySelectorAll("#mCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
@@ -277,16 +371,24 @@ $("mPerm").onclick=()=>A.settings("media");
 // ---------- apps: dock + drawer ----------
 let apps=[];
 const icons={};
-const ic=p=>icons[p]??=A.icon(p);
+const ic=p=>p in icons?icons[p]:(icons[p]=A.icon(p));
 const PREF=["com.google.android.apps.maps","com.waze","YOUTUBE","com.spotify.music","com.android.dialer","com.zjinnova.zlink","com.android.chrome"];
 // "YOUTUBE" = any YouTube build (Morphe, ReVanced or stock), Morphe first
 const yt=()=>(apps.find(a=>/morphe/i.test(a.p+a.l))||apps.find(a=>/youtube/i.test(a.l))||{}).p;
-function tile(a,extra=""){
+// iOS App Library–style icon: four rounded app tiles in a 2×2 grid
+const LIB=`<svg viewBox="0 0 100 100"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#007aff"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcc00"/><stop offset="1" stop-color="#ff9500"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cd964"/><stop offset="1" stop-color="#28a745"/></linearGradient>
+<linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b9a"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs>
+<rect x="17" y="17" width="29" height="29" rx="8" fill="url(#g1)"/><rect x="54" y="17" width="29" height="29" rx="8" fill="url(#g2)"/>
+<rect x="17" y="54" width="29" height="29" rx="8" fill="url(#g3)"/><rect x="54" y="54" width="29" height="29" rx="8" fill="url(#g4)"/></svg>`;
+function tile(a,extra){
   const src=ic(a.p);
-  return `<button class="app ${extra}" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`;
+  return `<button class="app ${extra||""}" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`;
 }
-function longPress(el,fn){let t;el.addEventListener("touchstart",e=>{t=setTimeout(()=>{t=null;fn(e)},550)},{passive:true});
-  const end=e=>{if(t===null){e.preventDefault()}clearTimeout(t)};el.addEventListener("touchend",end);el.addEventListener("touchmove",()=>clearTimeout(t),{passive:true});
+function longPress(el,fn){let tm;el.addEventListener("touchstart",e=>{tm=setTimeout(()=>{tm=null;fn(e)},550)},{passive:true});
+  el.addEventListener("touchend",e=>{if(tm===null)e.preventDefault();clearTimeout(tm)});el.addEventListener("touchmove",()=>clearTimeout(tm),{passive:true});
   el.addEventListener("contextmenu",e=>{e.preventDefault();if(!("ontouchstart" in window))fn(e)})}
 function loadApps(){
   try{apps=JSON.parse(A.apps())}catch(e){apps=[]}
@@ -298,8 +400,9 @@ function loadApps(){
 function renderDock(){
   const pins=S.get("pins",[]);
   $("dock").innerHTML=pins.map(p=>tile(apps.find(a=>a.p===p))).join("")+
-    `<button class="app" id="allApps"><i>▦</i><span>كل التطبيقات</span></button>`;
-  $("allApps").onclick=openDrawer;
+    `<button class="app" id="allApps">${LIB}<span>${t.allApps}</span></button>`+
+    `<button class="app" id="bSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
+  $("allApps").onclick=openDrawer;$("bSet").onclick=openSettings;
 }
 function renderGrid(){
   const q=$("q").value.trim().toLowerCase(),pins=S.get("pins",[]);
@@ -307,7 +410,7 @@ function renderGrid(){
 }
 function togglePin(p){
   let pins=S.get("pins",[]);
-  pins=pins.includes(p)?pins.filter(x=>x!==p):pins.length>=9?pins:[...pins,p];
+  pins=pins.includes(p)?pins.filter(x=>x!==p):pins.length>=9?pins:pins.concat(p);
   S.set("pins",pins);renderDock();renderGrid();
 }
 function openDrawer(){$("q").value="";renderGrid();$("drawer").classList.add("show")}
@@ -322,7 +425,7 @@ window.onBack=closeAll;
 window.onResumeApp=()=>{loadApps();tick();pollMedia()};
 
 // ---------- start ----------
-applyCfg();loadApps();showTrip();pollMedia();
+loadApps();applyCfg();showTrip();
 setInterval(tick,1000);setInterval(pollMedia,2000);
 </script>
 </body>
