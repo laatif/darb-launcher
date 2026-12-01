@@ -42,17 +42,20 @@ button{font:inherit;color:inherit;background:none;border:0}
 #mApp{font-size:1.4rem}
 #mTitle{font-size:2.6rem;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:.6rem}
 #mArtist{font-size:1.7rem;margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mCtl{display:flex;justify-content:center;gap:2rem;align-items:center;direction:ltr}
+#mCtl{display:flex;justify-content:center;gap:1.2rem;align-items:center;direction:ltr}
 #mCtl button{flex:none;width:5.5rem;height:5.5rem;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:2.3rem}
 #mCtl #mPlay{width:7.5rem;height:7.5rem;background:var(--ac);color:var(--card);font-size:3rem}
 #mPerm{font-size:1.3rem;color:var(--ac);text-decoration:underline;align-self:flex-start}
 
-/* prayers */
-#pray{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;padding:1rem}
-#pray div{text-align:center;border-radius:1rem;padding:.6rem 0}
-#pray span{display:block;font-size:1.35rem;color:var(--mu)}
-#pray b{font-size:2.1rem;font-weight:500}
-#pray .on{background:var(--ac);color:var(--card)}#pray .on span{color:inherit;opacity:.8}
+/* OBD */
+#obd{display:grid;grid-template-columns:auto repeat(7,1fr);gap:.8rem;padding:1rem;align-items:center}
+#obd>div{text-align:center}
+#obd span{display:block;font-size:1.35rem;color:var(--mu);white-space:nowrap}
+#obd i{font-style:normal;font-size:1.4rem;color:var(--mu)}
+#obd b{font-size:2.3rem;font-weight:500}
+#obd b.warn{color:var(--warn)}
+#obdSt{font-size:1.4rem;padding:.7rem 1.2rem;border-radius:99rem;background:var(--ac2);color:var(--ac);white-space:nowrap}
+#obd.off>div{opacity:.4}
 
 /* dock */
 #dock{display:flex;gap:1rem;padding:1rem;justify-content:space-around;align-items:center}
@@ -103,7 +106,16 @@ button{font:inherit;color:inherit;background:none;border:0}
     <div id="mCtl"><button data-c="prev">⏮</button><button id="mPlay" data-c="play">▶</button><button data-c="next">⏭</button></div>
   </div>
 </section>
-<section class="card" id="pray"></section>
+<section class="card off" id="obd">
+  <button id="obdSt">OBD غير متصل</button>
+  <div><b id="o_rpm" class="num">--</b><span>الدورات</span></div>
+  <div><b id="o_coolant" class="num">--</b><span>حرارة المحرك</span></div>
+  <div><b id="o_volt" class="num">--</b><span>البطارية</span></div>
+  <div><b id="o_fuel" class="num">--</b><span>الوقود</span></div>
+  <div><b id="o_load" class="num">--</b><span>حمل المحرك</span></div>
+  <div><b id="o_throttle" class="num">--</b><span>الدواسة</span></div>
+  <div><b id="o_intake" class="num">--</b><span>حرارة الهواء</span></div>
+</section>
 <section class="card" id="dock"></section>
 
 <div class="sheet" id="drawer">
@@ -116,6 +128,7 @@ button{font:inherit;color:inherit;background:none;border:0}
   <div class="bar"><h2 style="flex:1;font-size:2.6rem">الإعدادات</h2><button id="sClose">إغلاق</button></div>
   <div class="rows">
     <div class="row">الثيم<div class="chips" id="themes"></div></div>
+    <div class="row">قارئ OBD<div class="chips" id="obdDev"></div></div>
     <div class="row">صيغة الوقت<div class="chips" id="fmt"></div></div>
     <div class="row">إخفاء شريط النظام<div class="chips" id="imm"></div></div>
     <div class="row">اجعل «درب» الواجهة الرئيسية<button class="opt" data-s="home">فتح</button></div>
@@ -127,9 +140,10 @@ button{font:inherit;color:inherit;background:none;border:0}
 <script>
 // ---------- Android bridge (a stand-in when previewed in a desktop browser) ----------
 const A = window.Android || {
-  apps:()=>JSON.stringify([["Google Maps","com.google.android.apps.maps"],["NewPipe","org.schabi.newpipe"],["YouTube","com.google.android.youtube"],["Spotify","com.spotify.music"],["الهاتف","com.android.dialer"],["Waze","com.waze"],["الراديو","com.ts.radio"],["الإعدادات","com.android.settings"],["Chrome","com.android.chrome"],["CarPlay","com.zjinnova.zlink"]].map(([l,p])=>({l,p}))),
+  apps:()=>JSON.stringify([["Google Maps","com.google.android.apps.maps"],["YouTube","app.morphe.android.youtube"],["YouTube","com.google.android.youtube"],["Spotify","com.spotify.music"],["الهاتف","com.android.dialer"],["Waze","com.waze"],["الراديو","com.ts.radio"],["الإعدادات","com.android.settings"],["Chrome","com.android.chrome"],["CarPlay","com.zjinnova.zlink"]].map(([l,p])=>({l,p}))),
   icon:()=>"",open:p=>console.log("open",p),appInfo(){},settings(){},getImmersive:()=>false,setImmersive(){},
-  media:()=>JSON.stringify({perm:true,title:"سورة الكهف",artist:"مشاري العفاسي",app:"org.schabi.newpipe",playing:true}),mediaCmd(){}
+  obdDevices:()=>JSON.stringify([{n:"OBDII",a:"00:1D:A5:68:98:8B"},{n:"iPhone",a:"x"}]),obdGet:()=>"00:1D:A5:68:98:8B",obdSet(){},
+  media:()=>JSON.stringify({perm:true,title:"سورة الكهف",artist:"مشاري العفاسي",app:"app.morphe.android.youtube",playing:true}),mediaCmd(){}
 };
 const $=id=>document.getElementById(id);
 const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -147,7 +161,7 @@ function chips(){
   const im=A.getImmersive();mk($("imm"),[[true,"نعم"],[false,"لا"]],im,k=>{A.setImmersive(k);chips()});
 }
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>A.settings(b.dataset.s));
-$("bSet").onclick=()=>{chips();$("set").classList.add("show")};
+$("bSet").onclick=()=>{chips();obdChips();$("set").classList.add("show")};
 $("sClose").onclick=()=>$("set").classList.remove("show");
 
 // ---------- clock & dates ----------
@@ -187,15 +201,12 @@ function prayerTimes(date,{lat,lng}){
   return hrs.map(h=>{const x=new Date(date);x.setHours(0,0,0,0);return new Date(+x+Math.round(h*60)*60000)});
 }
 const PN=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
-const fmtT=d=>cfg.h24?`${pad(d.getHours())}:${pad(d.getMinutes())}`:`${d.getHours()%12||12}:${pad(d.getMinutes())}`;
 function renderPray(){
   times=prayerTimes(new Date(),pos);
-  $("pray").innerHTML=times.map((t,i)=>`<div><span>${PN[i]}</span><b class="num">${fmtT(t)}</b></div>`).join("");
 }
 function nextPrayer(now){
   let i=times.findIndex(t=>t>now),t;
   if(i<0){const tm=new Date(now);tm.setDate(tm.getDate()+1);t=prayerTimes(tm,pos)[0];i=0}else t=times[i];
-  [...$("pray").children].forEach((c,k)=>c.className=k===i?"on":"");
   const m=Math.ceil((t-now)/60000);
   $("next").innerHTML=`${PN[i]} بعد <b class="num">${m>=60?Math.floor(m/60)+":"+pad(m%60):m+" د"}</b>`;
 }
@@ -213,7 +224,7 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   if(now-trip.at>3*3600e3)trip={km:0,sec:0,max:0,at:now};   // parked > 3h → new trip
   if(kmh<0&&last)kmh=hav(last,p)/((now-last.t)/3600e3);
   kmh=Math.max(0,kmh||0);
-  $("kmh").textContent=Math.round(kmh);$("kmh").classList.toggle("fast",kmh>120);
+  if(Date.now()-obdAt>3000)showSpeed(kmh);       // OBD speed wins when connected
   if(acc<40){
     if(last&&kmh>3){const dt=(now-last.t)/1000;if(dt<10){trip.km+=hav(last,p);trip.sec+=dt}}
     trip.max=Math.max(trip.max,kmh);last={...p,t:now};
@@ -221,6 +232,31 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   trip.at=now;S.set("trip",trip);showTrip();
   if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray()}      // moved to a new city → new prayer times
 };
+function showSpeed(v){$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",v>120)}
+
+// ---------- OBD (ELM327 via Android) ----------
+let obdAt=0;const UNIT={rpm:"",coolant:"°",volt:"V",fuel:"%",load:"%",throttle:"%",intake:"°"};
+window.onObd=d=>{
+  obdAt=Date.now();$("obd").classList.remove("off");
+  for(const k of["rpm","coolant","volt","fuel","load","throttle","intake"])$("o_"+k).innerHTML=d[k]==null?"--":(k==="volt"?d[k].toFixed(1):d[k])+`<i>${UNIT[k]}</i>`;
+  $("o_coolant").classList.toggle("warn",d.coolant>105);
+  $("o_volt").classList.toggle("warn",d.volt!=null&&(d.volt<11.8||d.volt>15));
+  if(d.speed!=null)showSpeed(d.speed);
+};
+window.onObdStatus=st=>{
+  $("obdSt").textContent={on:"OBD متصل",connecting:"جاري الاتصال…",off:"OBD غير متصل"}[st];
+  if(st!=="on")$("obd").classList.add("off");
+};
+function obdChips(){
+  let devs=[];try{devs=JSON.parse(A.obdDevices())}catch(e){}
+  const cur=A.obdGet(),el=$("obdDev");el.innerHTML="";
+  for(const[k,v]of[...devs.map(d=>[d.a,d.n]),["wifi","Wi‑Fi"],["","إيقاف"]]){
+    const b=document.createElement("button");b.textContent=v;b.className=k===cur?"on":"";
+    b.onclick=()=>{A.obdSet(k);if(!k)onObdStatus("off");obdChips()};el.append(b);
+  }
+}
+$("obdSt").onclick=()=>{chips();obdChips();$("set").classList.add("show")};
+
 $("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
 
 // ---------- media ----------
@@ -242,7 +278,9 @@ $("mPerm").onclick=()=>A.settings("media");
 let apps=[];
 const icons={};
 const ic=p=>icons[p]??=A.icon(p);
-const PREF=["com.google.android.apps.maps","com.waze","org.schabi.newpipe","com.google.android.youtube","com.spotify.music","com.android.dialer","com.zjinnova.zlink","com.android.chrome"];
+const PREF=["com.google.android.apps.maps","com.waze","YOUTUBE","com.spotify.music","com.android.dialer","com.zjinnova.zlink","com.android.chrome"];
+// "YOUTUBE" = any YouTube build (Morphe, ReVanced or stock), Morphe first
+const yt=()=>(apps.find(a=>/morphe/i.test(a.p+a.l))||apps.find(a=>/youtube/i.test(a.l))||{}).p;
 function tile(a,extra=""){
   const src=ic(a.p);
   return `<button class="app ${extra}" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`;
@@ -253,7 +291,7 @@ function longPress(el,fn){let t;el.addEventListener("touchstart",e=>{t=setTimeou
 function loadApps(){
   try{apps=JSON.parse(A.apps())}catch(e){apps=[]}
   let pins=S.get("pins",null);
-  if(!pins)pins=PREF.filter(p=>apps.some(a=>a.p===p)).slice(0,7);
+  if(!pins)pins=PREF.map(p=>p==="YOUTUBE"?yt():p).filter(p=>p&&apps.some(a=>a.p===p)).slice(0,7);
   pins=pins.filter(p=>apps.some(a=>a.p===p));S.set("pins",pins);
   renderDock();if($("drawer").classList.contains("show"))renderGrid();
 }

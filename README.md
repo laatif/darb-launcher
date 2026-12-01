@@ -3,7 +3,8 @@
 Minimal, fast Arabic home screen for landscape Android head units (built for a 14.6" TS10 / UIS7862; scales to any landscape resolution).
 
 - Clock, Gregorian + Umm al-Qura Hijri date
-- Prayer times (Umm al-Qura method), follow your GPS location, Madinah by default
+- Next-prayer countdown (Umm al-Qura method, follows GPS location, Madinah by default)
+- Live OBD-II from an ELM327 adapter (Bluetooth or Wi-Fi): RPM, coolant, battery volts, fuel, engine load, throttle, intake temp; OBD speed replaces GPS speed when connected
 - GPS speedometer + trip (distance, drive time, top speed; auto new trip after 3 h parked)
 - Now-playing card with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
 - Dock of pinned apps + searchable app drawer (long-press to pin/unpin)
@@ -21,4 +22,5 @@ Signing uses the repo secrets `KEYSTORE_B64` and `KEYSTORE_PASSWORD` (keep the s
 ## First run on the head unit
 1. Install `Darb.apk`, open it, allow location.
 2. Settings ⚙ → «اجعل درب الواجهة الرئيسية» → choose Darb.
-3. Settings ⚙ → «عرض اسم المقطع» → enable Darb (shows the song/video title; buttons work without it).
+3. Pair the OBD adapter in Android Bluetooth settings; Darb auto-picks it (or choose it under ⚙ → قارئ OBD). Turn off AGAMA's OBD — an ELM327 accepts only one app at a time.
+4. Settings ⚙ → «عرض اسم المقطع» → enable Darb (shows the song/video title; buttons work without it).

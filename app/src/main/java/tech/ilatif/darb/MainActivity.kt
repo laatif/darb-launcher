@@ -32,9 +32,10 @@ class MainActivity : Activity() {
             loadUrl("file:///android_asset/index.html")
         }
         setContentView(web)
-        if (Build.VERSION.SDK_INT >= 23 &&
-            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-        ) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1)
+        val need = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 31) need += Manifest.permission.BLUETOOTH_CONNECT
+        val missing = need.filter { Build.VERSION.SDK_INT >= 23 && checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1) else bridge.startObd()
     }
 
     override fun onResume() {
@@ -46,11 +47,13 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         bridge.stopGps()
+        bridge.obd.stop()
         super.onDestroy()
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
         bridge.startGps()
+        bridge.startObd()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

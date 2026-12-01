@@ -28,6 +28,8 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /** Everything the HTML UI can ask Android for, exposed as window.Android. */
+private val OBD_NAME = Regex("obd|elm|v-?link|vgate|konnwei|icar|veepeak|carista|obdii", RegexOption.IGNORE_CASE)
+
 class Bridge(private val act: MainActivity) : LocationListener {
     private val pm = act.packageManager
     private val prefs = act.getSharedPreferences("darb", Context.MODE_PRIVATE)
@@ -137,6 +139,39 @@ class Bridge(private val act: MainActivity) : LocationListener {
             am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
             am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0))
         }
+    }
+
+    // ---------- OBD ----------
+    val obd = Obd(act)
+
+    /** Paired Bluetooth devices, likely OBD adapters first: [{"n":name,"a":address}] */
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    fun obdDevices(): String {
+        val out = JSONArray()
+        try {
+            android.bluetooth.BluetoothAdapter.getDefaultAdapter()?.bondedDevices
+                ?.sortedBy { if (OBD_NAME.containsMatchIn(it.name ?: "")) 0 else 1 }
+                ?.forEach { out.put(JSONObject().put("n", it.name ?: it.address).put("a", it.address)) }
+        } catch (e: SecurityException) {}
+        return out.toString()
+    }
+
+    @JavascriptInterface
+    fun obdGet() = prefs.getString("obd", "") ?: ""
+
+    @JavascriptInterface
+    fun obdSet(target: String) {
+        prefs.edit().putString("obd", target).apply()
+        obd.start(target)
+    }
+
+    /** Use the saved adapter, or the first paired device whose name looks like an OBD reader. */
+    fun startObd() {
+        val saved = obdGet()
+        if (saved.isNotEmpty()) return obd.start(saved)
+        val guess = JSONArray(obdDevices()).let { if (it.length() > 0) it.getJSONObject(0) else null }
+        if (guess != null && OBD_NAME.containsMatchIn(guess.getString("n"))) obdSet(guess.getString("a"))
     }
 
     // ---------- GPS ----------
