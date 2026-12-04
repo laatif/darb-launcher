@@ -147,6 +147,50 @@ button{font:inherit;color:inherit;background:none;border:0}
 [data-l=minimal] #dock{--ico:calc(var(--ico0,6rem)*1.25)}
 [data-l=driver] #kmh{font-size:calc(13*var(--u))}
 
+/* ---------- extra launchers ---------- */
+#gauge{padding:.6rem;display:flex;align-items:center;justify-content:center}
+#gSvg{width:100%;height:100%}
+.gTrack,.gVal{fill:none;stroke-width:12;stroke-linecap:round;transform:rotate(150deg);transform-origin:120px 115px}
+.gTrack{stroke:var(--line)}.gVal{stroke:var(--ac);transition:stroke-dasharray .4s}
+.gTrack.rpm,.gVal.rpm{stroke-width:6}.gVal.rpm{stroke:var(--mu)}
+.gVal.fast{stroke:var(--warn)}
+#gTicks line{stroke:var(--mu);stroke-width:1.5}#gTicks text{fill:var(--mu);font-size:8px;text-anchor:middle;dominant-baseline:middle}
+#gNeedle{stroke:var(--warn);stroke-width:3;stroke-linecap:round;transform-origin:120px 115px;transition:transform .4s}
+.gHub{fill:var(--tx)}
+#gNum{fill:var(--tx);font-size:34px;font-weight:600;text-anchor:middle}
+.gLbl{fill:var(--mu);font-size:10px;text-anchor:middle}
+
+#strip{display:none;align-items:baseline;gap:2.4rem;padding:1rem 2rem;font-size:1.8rem;white-space:nowrap;overflow:hidden}
+#strip b{font-size:3rem;font-weight:500}#stSpd{margin-inline-start:auto}
+#stSpd.fast{color:var(--warn)}
+#big{display:none;flex:1;min-height:0;gap:1rem}
+[data-l=buttons] #strip,[data-l=tiles] #strip{display:flex}
+[data-l=buttons] #big,[data-l=tiles] #big{display:grid}
+[data-l=buttons] #top,[data-l=tiles] #top,[data-l=buttons] #dock,[data-l=tiles] #dock{display:none}
+[data-l=buttons] #big{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+[data-l=tiles] #big{grid-template-columns:repeat(var(--tc,6),1fr);grid-auto-rows:minmax(0,1fr)}
+.bigB{border-radius:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;font-size:2.4rem;font-weight:600;color:#fff;min-height:0}
+.bigB i{font-style:normal;font-size:7rem;line-height:1}
+.bigB:active,.tileB:active{transform:scale(.97)}
+.tileB{background:var(--card);border:1px solid var(--line);border-radius:1.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;font-size:1.6rem;color:var(--tx);min-height:0;overflow:hidden}
+.tileB img,.tileB i{width:6rem;height:6rem;border-radius:22%;font-style:normal;font-size:3.6rem;display:grid;place-items:center;background:var(--ac2);color:var(--ac)}
+.tileB span{max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* dashboard: apps in a vertical rail at the side, like a car-phone dashboard */
+[data-l=dash] body{display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr) auto;column-gap:1rem}
+[data-l=dash] #dock{grid-row:1/3;grid-column:1;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding:1rem .6rem;--ico:5.2rem}
+[data-l=dash] #dock .app{width:calc(var(--ico) + 1.6rem)}[data-l=dash] #dock .app span{display:none}
+[data-l=dash] #top,[data-l=dash] #obd{grid-column:2}
+
+/* launcher picker */
+#lpGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;align-content:start}
+.lp{background:var(--card);border:2px solid var(--line);border-radius:1.6rem;padding:1rem;text-align:start;display:flex;flex-direction:column;gap:.6rem}
+.lp.on{border-color:var(--ac)}
+[dir=rtl] .lp svg{transform:scaleX(-1)}
+.lp svg{width:100%;aspect-ratio:16/9;border-radius:1rem;background:var(--bg)}
+.lp svg rect{fill:var(--line)}.lp svg .a{fill:var(--ac)}
+.lp b{font-size:1.8rem}.lp small{font-size:1.25rem;color:var(--mu);line-height:1.35}
+
 /* OBD */
 #obd{display:flex;gap:.8rem;padding:1rem;align-items:center}
 #obd>div{flex:1;text-align:center}
@@ -216,7 +260,15 @@ button{font:inherit;color:inherit;background:none;border:0}
     <div id="mCtl"><button data-c="prev">⏮</button><button id="mPlay" data-c="play">▶</button><button data-c="next">⏭</button></div>
   </div>
   <div class="card" id="map"><iframe id="mapF" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div id="mapTag">📍 <span data-i="map"></span></div></div>
+  <div class="card" id="gauge"><svg viewBox="0 0 240 200" id="gSvg">
+    <circle class="gTrack" cx="120" cy="115" r="96"/><circle class="gVal" id="gSpd" cx="120" cy="115" r="96"/>
+    <circle class="gTrack rpm" cx="120" cy="115" r="78"/><circle class="gVal rpm" id="gRpm" cx="120" cy="115" r="78"/>
+    <g id="gTicks"></g><line id="gNeedle" x1="120" y1="115" x2="120" y2="32"/><circle cx="120" cy="115" r="6" class="gHub"/>
+    <text x="120" y="150" id="gNum" class="num">0</text><text x="120" y="170" class="gLbl" id="gUnit"></text>
+    <text x="120" y="190" class="gLbl" id="gRpmT"></text></svg></div>
 </section>
+<section class="card" id="strip"><b id="stTime" class="num"></b><span id="stDate" class="mu"></span><span id="stWx"></span><b id="stSpd" class="num"></b></section>
+<section id="big"></section>
 <section class="card off" id="obd"><button id="obdSt"></button></section>
 <section class="card" id="dock"></section>
 
@@ -226,6 +278,11 @@ button{font:inherit;color:inherit;background:none;border:0}
   <div class="bar"><input id="q"><button id="dClose" data-i="close"></button></div>
   <div id="hint" class="mu" data-i="hint"></div>
   <div id="grid"></div>
+</div>
+
+<div class="sheet" id="lpick">
+  <div class="bar"><h2 style="flex:1;font-size:2.6rem" data-i="pickTitle"></h2><button id="lpClose" data-i="close"></button></div>
+  <div id="lpGrid"></div>
 </div>
 
 <div class="sheet" id="set">
@@ -248,7 +305,12 @@ const pad=n=>String(n).padStart(2,"0");
 
 // ---------- language ----------
 const L={
-ar:{darbSet:"إعدادات درب",layout:"شكل الواجهة",layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",minimal:"بسيط"},
+ar:{darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
+  layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
+  lpDesc:{classic:"بطاقات الساعة والسرعة والوسائط والخريطة بترتيبك",map:"خريطة كبيرة وبجانبها الساعة والسرعة والوسائط",driver:"رقم سرعة ضخم في المنتصف",
+    gauges:"عداد سرعة دائري مع دورات المحرك من OBD",dash:"تطبيقاتك في شريط جانبي، والخريطة والوسائط في المنتصف",
+    buttons:"٦ أزرار ضخمة ملونة: ملاحة، موسيقى، هاتف، فيديو — أقل تشتيت أثناء القيادة",tiles:"شبكة مربعات كبيرة لتطبيقاتك المثبتة مع شريط معلومات",minimal:"الساعة والسرعة فقط"},
+  nav:"الملاحة",music:"الموسيقى",phone:"الهاتف",video:"الفيديو",apps:"التطبيقات",
   gSaver:"شاشة التوقف (اضغط الساعة)",svColor:"لون الساعة",svShowL:"ما يظهر فيها",svTry:"تجربة شاشة التوقف",date:"التاريخ",map:"الخريطة",weather:"الطقس",wall:"الخلفية",anim:"حركة الخلفية",hum:"رطوبة",wind:"كم/س رياح",
   w:{sun:"مشمس",night:"صافٍ",cloud:"غائم",cloudn:"غائم ليلاً",fog:"ضباب",rain:"ممطر",storm:"عاصفة رعدية",snow:"ثلج",dust:"غبار"},
   wd:{0:"صافٍ",1:"صافٍ غالباً",2:"غائم جزئياً",3:"غائم",45:"ضباب",51:"رذاذ",61:"مطر خفيف",63:"مطر",65:"مطر غزير",71:"ثلج",80:"زخات مطر",95:"عاصفة رعدية",dust:"غبار"},settings:"الإعدادات",close:"إغلاق",newTrip:"رحلة جديدة ↺",kmh:"كم/س",km:"كم",driveTime:"مدة القيادة",topSpeed:"أعلى سرعة",
@@ -265,7 +327,12 @@ ar:{darbSet:"إعدادات درب",layout:"شكل الواجهة",layouts:{clas
   open:"فتح",yes:"نعم",no:"لا",none:"إيقاف",auto:"تلقائي",S:"صغير",M:"متوسط",L:"كبير",h12:"١٢ ساعة",h24:"٢٤ ساعة",
   clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
   themes:{white:"أبيض",night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
-en:{darbSet:"Darb settings",layout:"Layout",layouts:{classic:"Classic",map:"Map first",driver:"Driver",minimal:"Minimal"},
+en:{darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
+  layouts:{classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
+  lpDesc:{classic:"Clock, speed, media and map cards in your order",map:"Big map with clock, speed and media beside it",driver:"Huge speed number in the middle",
+    gauges:"Round speedometer with engine RPM from OBD",dash:"Your apps in a side rail, map and media in the middle",
+    buttons:"6 huge colored buttons: navigation, music, phone, video — least distraction while driving",tiles:"Big tiles for your pinned apps with an info bar",minimal:"Just the clock and speed"},
+  nav:"Navigation",music:"Music",phone:"Phone",video:"Video",apps:"Apps",
   gSaver:"Screensaver (tap the clock)",svColor:"Clock color",svShowL:"What it shows",svTry:"Try the screensaver",date:"Date",map:"Map",weather:"Weather",wall:"Wallpaper",anim:"Animated wallpaper",hum:"humidity",wind:"km/h wind",
   w:{sun:"Sunny",night:"Clear night",cloud:"Cloudy",cloudn:"Cloudy night",fog:"Fog",rain:"Rain",storm:"Storm",snow:"Snow",dust:"Dust"},
   wd:{0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",51:"Drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Snow",80:"Showers",95:"Thunderstorm",dust:"Dust"},settings:"Settings",close:"Close",newTrip:"New trip ↺",kmh:"km/h",km:"km",driveTime:"Drive time",topSpeed:"Top speed",
@@ -291,12 +358,21 @@ const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false
 let cfg=Object.assign({},DEF,S.get("cfg",{}));
 cfg.order=cfg.order.concat(DEF.order.filter(c=>!cfg.order.includes(c)));   // cards added in newer versions
 // each layout is a different launcher look; "classic" follows the card order setting
+// every entry is a full launcher; the picker draws a small schematic preview from "pv" (x,y,w,h boxes on a 16×9 grid, "a" = accent)
 const LAYOUTS={
-  classic:{},
-  map:{cards:["map","clock","speed","media"],areas:'"map clock clock" "map speed media"',cols:"1.5fr 1fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)"},
-  driver:{cards:["clock","speed","media"],areas:'"clock speed media"',cols:"1fr 1.7fr 1fr"},
-  minimal:{cards:["clock","speed"],areas:'"clock speed"',cols:"1.5fr 1fr",noObd:true}
+  classic:{pv:"0,0,5,5.5|5.2,0,3.5,5.5|8.9,0,3.5,5.5|12.6,0,3.4,5.5|0,5.8,16,1.2|0,7.2,16,1.8a"},
+  map:{cards:["map","clock","speed","media"],areas:'"map clock clock" "map speed media"',cols:"1.5fr 1fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)",
+    pv:"0,0,6.6,5.5a|6.8,0,9.2,2.7|6.8,2.8,4.5,2.7|11.5,2.8,4.5,2.7|0,5.8,16,1.2|0,7.2,16,1.8"},
+  driver:{cards:["clock","speed","media"],areas:'"clock speed media"',cols:"1fr 1.7fr 1fr",pv:"0,0,4.5,5.5|4.7,0,6.6,5.5a|11.5,0,4.5,5.5|0,5.8,16,1.2|0,7.2,16,1.8"},
+  gauges:{cards:["gauge","clock","media"],areas:'"gauge clock" "gauge media"',cols:"1.3fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)",
+    pv:"0,0,8.5,5.5a|8.7,0,7.3,2.7|8.7,2.8,7.3,2.7|0,5.8,16,1.2|0,7.2,16,1.8"},
+  dash:{cards:["map","media","clock"],areas:'"map media" "map clock"',cols:"1.7fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)",
+    pv:"0,0,1.8,9a|2,0,8.6,7.6|10.8,0,5.2,3.7|10.8,3.9,5.2,3.7|2,7.8,14,1.2"},
+  buttons:{noObd:true,pv:"0,0,16,1.4|0,1.6,5.2,3.6a|5.4,1.6,5.2,3.6|10.8,1.6,5.2,3.6a|0,5.4,5.2,3.6|5.4,5.4,5.2,3.6a|10.8,5.4,5.2,3.6"},
+  tiles:{pv:"0,0,16,1.4|0,1.6,2.5,2.3|2.7,1.6,2.5,2.3|5.4,1.6,2.5,2.3|8.1,1.6,2.5,2.3|10.8,1.6,2.5,2.3|13.5,1.6,2.5,2.3|0,4.1,2.5,2.3|2.7,4.1,2.5,2.3|5.4,4.1,2.5,2.3a|8.1,4.1,2.5,2.3|0,7.8,16,1.2"},
+  minimal:{cards:["clock","speed"],areas:'"clock speed"',cols:"1.5fr 1fr",noObd:true,pv:"0,0,9.5,7a|9.7,0,6.3,7|0,7.2,16,1.8"}
 };
+const CARDS=["clock","speed","media","map","gauge"];
 const ACCENTS=["","#ffffff","#ff3b30","#3fa7ff","#38d39f","#c9b26b","#ff8a3d","#ff5c8a","#a78bfa"];
 const ZOOM={S:.88,M:1,L:1.14},ICO={S:"4.8rem",M:"6rem",L:"7.4rem"};
 
@@ -314,7 +390,7 @@ function applyCfg(){
   // top cards: order + visibility; the clock gets a little more room
   const LY=LAYOUTS[cfg.layout]||LAYOUTS.classic,ts=$("top").style;
   const vis=(LY.cards||cfg.order).filter(c=>!cfg.hide.includes(c));
-  cfg.order.forEach(c=>{$(c).hidden=!vis.includes(c);$(c).style.order=vis.indexOf(c);$(c).style.gridArea=LY.areas?c:""});
+  CARDS.forEach(c=>{$(c).hidden=!vis.includes(c);$(c).style.order=vis.indexOf(c);$(c).style.gridArea=LY.areas?c:""});
   $("top").hidden=!vis.length;
   ts.gridTemplateAreas=LY.areas||"";ts.gridTemplateRows=LY.rows||"minmax(0,1fr)";
   ts.gridTemplateColumns=LY.cols||vis.map(c=>c==="clock"?"1.35fr":"1fr").join(" ");
@@ -324,6 +400,7 @@ function applyCfg(){
   applyWall();if(typeof hav==="function")updateMap(!mapLoc);
   buildObd();lastDay="";tick();renderDock();pollMedia();onObdStatus(obdState);
   if($("set").classList.contains("show"))buildSettings();
+  renderBig();buildGauge();
   fit();
 }
 // shrink the top cards' contents until nothing overflows (screens and settings vary)
@@ -355,7 +432,7 @@ function buildSettings(){
 
   head("gLook");
   pick("lang",[["ar","العربية"],["en","English"]],"lang");
-  pick("layout",Object.keys(LAYOUTS).map(k=>[k,t.layouts[k]]),"layout",true);
+  {const b=document.createElement("button");b.className="opt";b.textContent=t.layouts[cfg.layout]+"  ›";b.onclick=openPicker;row(t.layout,b,true)}
   pick("theme",Object.entries(t.themes),"theme");
   {const c=document.createElement("div");c.className="chips";
    for(const a of ACCENTS){const b=document.createElement("button");b.className="dot"+(a===cfg.accent?" on":"");
@@ -407,6 +484,18 @@ function buildSettings(){
   {const b=document.createElement("button");b.className="opt";b.textContent="↺";
    b.onclick=()=>{cfg=Object.assign({},DEF,{lang:cfg.lang});applyCfg()};row(t.reset,b)}
 }
+// ---------- launcher picker ----------
+function openPicker(){
+  $("lpGrid").innerHTML=Object.keys(LAYOUTS).map(k=>{
+    const boxes=LAYOUTS[k].pv.split("|").map(b=>{const a=b.endsWith("a"),[x,y,w,h]=b.replace("a","").split(",");
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".35"${a?' class="a"':""}/>`}).join("");
+    return `<button class="lp${k===cfg.layout?" on":""}" data-k="${k}"><svg viewBox="-.4 -.4 16.8 9.8">${boxes}</svg><b>${t.layouts[k]}</b><small>${t.lpDesc[k]}</small></button>`;
+  }).join("");
+  $("lpGrid").querySelectorAll(".lp").forEach(b=>b.onclick=()=>{cfg.layout=b.dataset.k;applyCfg();closeAll()});
+  $("lpick").classList.add("show");
+}
+$("lpClose").onclick=()=>$("lpick").classList.remove("show");
+
 let scanning=false;
 setInterval(()=>{if($("set").classList.contains("show")&&$("obdLog")&&A.obdLog)$("obdLog").textContent=A.obdLog()},2000);
 function openSettings(){buildSettings();$("set").classList.add("show")}
@@ -427,6 +516,10 @@ function tick(){
   }
   nextPrayer(d);
   if(typeof saverTick==="function")saverTick(d);
+  if(cfg.layout==="buttons"||cfg.layout==="tiles"){
+    $("stTime").textContent=$("time").textContent+" "+$("ampm").textContent;$("stDate").textContent=$("greg").textContent;
+    $("stWx").textContent=$("wNow").hidden?"":$("wIcon").textContent+" "+$("wTemp").textContent;
+  }
 }
 
 // ---------- prayer times: Umm al-Qura method (Fajr 18.5°, Isha 90 min after Maghrib, 120 in Ramadan) ----------
@@ -541,7 +634,8 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray();getWeather(true)}    // new city → new prayer times
 };
 let curSpeed=0;
-function showSpeed(v){curSpeed=v;$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",cfg.warn>0&&v>cfg.warn)}
+function showSpeed(v){curSpeed=v;drawGauge(v,null);
+  $("stSpd").innerHTML=Math.round(v)+` <small class="mu">${t.kmh}</small>`;$("stSpd").classList.toggle("fast",cfg.warn>0&&v>cfg.warn);$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",cfg.warn>0&&v>cfg.warn)}
 $("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
 
 // ---------- OBD (ELM327 via Android) ----------
@@ -558,6 +652,7 @@ window.onObd=d=>{
   if($("o_coolant"))$("o_coolant").classList.toggle("warn",d.coolant>105);
   if($("o_volt"))$("o_volt").classList.toggle("warn",d.volt!=null&&(d.volt<11.8||d.volt>15));
   if(d.speed!=null)showSpeed(d.speed);
+  drawGauge(curSpeed,d.rpm==null?undefined:d.rpm);
 };
 let obdWhy="";
 window.onObdStatus=(st,why)=>{obdState=st;obdWhy=why||"";$("obdSt").textContent=t[st];if(st!=="on")$("obd").classList.add("off");
@@ -618,6 +713,49 @@ function renderDock(){
     `<button class="app" id="bSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
   $("allApps").onclick=openDrawer;$("bSet").onclick=openSettings;
 }
+// "buttons": six huge colored actions; "tiles": a grid of your pinned apps (+ all apps, settings)
+const firstApp=list=>list.map(p=>p==="YOUTUBE"?yt():p).find(p=>p&&apps.some(a=>a.p===p));
+function renderBig(){
+  const big=$("big");
+  if(cfg.layout==="buttons"){
+    const acts=[
+      ["nav","🧭","#1e88e5",()=>A.open(firstApp(["com.google.android.apps.maps","com.waze"])||"")],
+      ["music","🎵","#e53935",()=>A.open(mediaApp||firstApp(["com.spotify.music","YOUTUBE"])||"")],
+      ["phone","📞","#43a047",()=>A.open(firstApp(["com.android.dialer","com.google.android.dialer","com.zjinnova.zlink"])||"")],
+      ["video","▶","#8e24aa",()=>A.open(yt()||"")],
+      ["apps","▦","#546e7a",openDrawer],
+      ["darbSet","⚙","#f4511e",openSettings]];
+    big.innerHTML=acts.map(([k,ic,c],i)=>`<button class="bigB" data-i2="${i}" style="background:${c}"><i>${ic}</i>${t[k]||t[k+"L"]}</button>`).join("");
+    big.querySelectorAll(".bigB").forEach(b=>b.onclick=()=>acts[b.dataset.i2][3]());
+  }else if(cfg.layout==="tiles"){
+    const pins=S.get("pins",[]).map(p=>apps.find(a=>a.p===p)).filter(Boolean);
+    const n=pins.length+2,cols=n<=8?4:n<=12?6:7;big.style.setProperty("--tc",cols);
+    big.innerHTML=pins.map(a=>{const src=ic(a.p);return `<button class="tileB" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`}).join("")+
+      `<button class="tileB" id="tAll">${LIB.replace("<svg",'<svg style="width:6rem;height:6rem"')}<span>${t.allApps}</span></button><button class="tileB" id="tSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
+    big.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>A.open(b.dataset.p));
+    $("tAll").onclick=openDrawer;$("tSet").onclick=openSettings;
+  }else big.innerHTML="";
+}
+
+// ---------- analog speedometer (0–200 km/h) with an RPM ring (0–8000) ----------
+const G_SWEEP=240/360,G_MAX=200,R_MAX=8000;
+function buildGauge(){
+  if($("gTicks").childElementCount)return;
+  let h="";
+  for(let v=0;v<=G_MAX;v+=20){const a=(150+240*v/G_MAX)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+    h+=`<line x1="${120+c*86}" y1="${115+sn*86}" x2="${120+c*91}" y2="${115+sn*91}"/><text x="${120+c*66}" y="${115+sn*66}">${v}</text>`}
+  $("gTicks").innerHTML=h;drawGauge(curSpeed,null);
+}
+function drawGauge(kmh,rpm){
+  const arc=(el,r,f)=>{const C=2*Math.PI*r;el.style.strokeDasharray=`${C*G_SWEEP*Math.max(0,Math.min(1,f))} ${C}`};
+  [["gSpd",96],["gRpm",78]].forEach(([id,r])=>{const C=2*Math.PI*r;document.querySelector(`#${id}`).previousElementSibling.style.strokeDasharray=`${C*G_SWEEP} ${C}`});
+  arc($("gSpd"),96,kmh/G_MAX);
+  $("gSpd").classList.toggle("fast",cfg.warn>0&&kmh>cfg.warn);
+  $("gNeedle").style.transform=`rotate(${-120+240*Math.min(kmh,G_MAX)/G_MAX}deg)`;
+  $("gNum").textContent=Math.round(kmh);$("gUnit").textContent=t.kmh;
+  if(rpm!==null){arc($("gRpm"),78,(rpm||0)/R_MAX);$("gRpmT").textContent=rpm==null?"":rpm+" RPM"}
+}
+
 function renderGrid(){
   const q=$("q").value.trim().toLowerCase(),pins=S.get("pins",[]);
   $("grid").innerHTML=apps.filter(a=>!q||a.l.toLowerCase().includes(q)||a.p.includes(q)).map(a=>tile(a,pins.includes(a.p)?"pin":"")).join("");
@@ -628,7 +766,7 @@ function togglePin(p){
   S.set("pins",pins);renderDock();renderGrid();
 }
 function openDrawer(){$("q").value="";renderGrid();$("drawer").classList.add("show")}
-function closeAll(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("show"))}
+function closeAll(){$("lpick").classList.remove("show");document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("show"))}
 $("dClose").onclick=closeAll;
 $("q").oninput=renderGrid;
 for(const box of[$("dock"),$("grid")]){
