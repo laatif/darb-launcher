@@ -28,7 +28,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /** Everything the HTML UI can ask Android for, exposed as window.Android. */
-private val OBD_NAME = Regex("obd|elm|v-?link|vgate|konnwei|icar|veepeak|carista|obdii", RegexOption.IGNORE_CASE)
+private val OBD_NAME = Regex("obd|elm|v-?link|vgate|konnwei|icar|veepeak|carista|obdii|ios-vlink|android-vlink|kiwi|scan", RegexOption.IGNORE_CASE)
 
 class Bridge(private val act: MainActivity) : LocationListener {
     private val pm = act.packageManager
@@ -144,18 +144,45 @@ class Bridge(private val act: MainActivity) : LocationListener {
     // ---------- OBD ----------
     val obd = Obd(act)
 
-    /** Paired Bluetooth devices, likely OBD adapters first: [{"n":name,"a":address}] */
+    /** BLE adapters found by the last scan (BLE OBD readers are often not paired in Android settings). */
+    private val found = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Paired devices + scanned BLE devices, likely OBD readers first: [{"n":name,"a":target}] */
     @SuppressLint("MissingPermission")
     @JavascriptInterface
     fun obdDevices(): String {
-        val out = JSONArray()
+        val list = mutableListOf<Pair<String, String>>()
         try {
             android.bluetooth.BluetoothAdapter.getDefaultAdapter()?.bondedDevices
-                ?.sortedBy { if (OBD_NAME.containsMatchIn(it.name ?: "")) 0 else 1 }
-                ?.forEach { out.put(JSONObject().put("n", it.name ?: it.address).put("a", it.address)) }
+                ?.forEach { list += (it.name ?: it.address) to it.address }
         } catch (e: SecurityException) {}
+        found.forEach { (addr, name) -> if (list.none { it.second == addr }) list += "$name (BLE)" to "ble:$addr" }
+        val out = JSONArray()
+        list.sortedBy { if (OBD_NAME.containsMatchIn(it.first)) 0 else 1 }
+            .forEach { out.put(JSONObject().put("n", it.first).put("a", it.second)) }
         return out.toString()
     }
+
+    /** Scans for BLE devices for 8 s; the UI re-reads obdDevices() afterwards. */
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    fun obdScan(): Boolean {
+        val sc = android.bluetooth.BluetoothAdapter.getDefaultAdapter()?.bluetoothLeScanner ?: return false
+        val cb = object : android.bluetooth.le.ScanCallback() {
+            override fun onScanResult(type: Int, r: android.bluetooth.le.ScanResult) {
+                val n = try { r.device.name } catch (e: SecurityException) { null } ?: r.scanRecord?.deviceName ?: return
+                found[r.device.address] = n
+            }
+        }
+        return try {
+            sc.startScan(cb)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try { sc.stopScan(cb) } catch (_: Exception) {} }, 8000)
+            true
+        } catch (e: Exception) { false }
+    }
+
+    @JavascriptInterface
+    fun obdStatus(): String = JSONObject().put("s", obd.last.first).put("w", obd.last.second).toString()
 
     @JavascriptInterface
     fun obdGet() = prefs.getString("obd", "") ?: ""
@@ -166,12 +193,13 @@ class Bridge(private val act: MainActivity) : LocationListener {
         obd.start(target)
     }
 
-    /** Use the saved adapter, or the first paired device whose name looks like an OBD reader. */
+    /** Use the saved adapter, or the first paired device whose name looks like an OBD reader; else ask the user. */
     fun startObd() {
         val saved = obdGet()
         if (saved.isNotEmpty()) return obd.start(saved)
         val guess = JSONArray(obdDevices()).let { if (it.length() > 0) it.getJSONObject(0) else null }
         if (guess != null && OBD_NAME.containsMatchIn(guess.getString("n"))) obdSet(guess.getString("a"))
+        else obd.start("") // shows "choose a reader"
     }
 
     // ---------- GPS ----------

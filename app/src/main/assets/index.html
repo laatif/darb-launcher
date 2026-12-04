@@ -84,39 +84,40 @@
 /* Everything is sized in rem; rem follows the screen size × the text-size setting. */
 html{font-size:calc(min(2.3vh,1.25vw)*var(--z))}
 body{background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Arabic",sans-serif;height:100vh;overflow:hidden;
-  display:flex;flex-direction:column;gap:1rem;padding:1.2rem}
+  display:flex;flex-direction:column;gap:1rem;padding:1.2rem 1.2rem calc(1.2rem + var(--safe,0vh))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.6rem;padding:1.6rem;min-width:0;position:relative}
 .mu{color:var(--mu)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 button{font:inherit;color:inherit;background:none;border:0}
 [hidden]{display:none!important}
-#top{flex:1;display:grid;gap:1rem;min-height:0}
+#top{flex:1;display:grid;gap:1rem;min-height:0;--u:calc(1rem*var(--fit,1))}
+#top>.card{overflow:hidden}
 
 /* clock */
 #clock{display:flex;flex-direction:column;justify-content:space-between}
-#time{font-size:9rem;font-weight:300;line-height:1;letter-spacing:-.02em}
-#ampm{font-size:2.4rem;color:var(--mu);margin-inline-start:.6rem}
-#greg{font-size:1.9rem}#hijri{font-size:1.6rem;margin-top:.3rem}
-#next{display:inline-flex;gap:.8rem;align-items:baseline;background:var(--ac2);color:var(--ac);border-radius:99rem;padding:.6rem 1.3rem;font-size:1.6rem}
+#time{font-size:calc(9*var(--u));font-weight:300;line-height:1;letter-spacing:-.02em}
+#ampm{font-size:calc(2.4*var(--u));color:var(--mu);margin-inline-start:calc(.6*var(--u))}
+#greg{font-size:calc(1.9*var(--u))}#hijri{font-size:calc(1.6*var(--u));margin-top:calc(.3*var(--u))}
+#next{display:inline-flex;gap:calc(.8*var(--u));align-items:baseline;background:var(--ac2);color:var(--ac);border-radius:calc(99*var(--u));padding:calc(.6*var(--u)) calc(1.3*var(--u));font-size:calc(1.6*var(--u))}
 
 
 /* speed */
-#speed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center}
-#kmh{font-size:10rem;font-weight:600;line-height:1}
+#speed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.4*var(--u));text-align:center}
+#kmh{font-size:calc(10*var(--u));font-weight:600;line-height:1}
 #kmh.fast{color:var(--warn)}
-#trip{display:flex;gap:1.6rem;margin-top:1rem;font-size:1.5rem;white-space:nowrap}
-#trip b{display:block;font-size:2.2rem;font-weight:600}
-#reset{position:absolute;top:1rem;inset-inline-start:1rem;color:var(--mu);font-size:1.3rem;padding:.5rem .9rem}
+#trip{display:flex;gap:calc(1.6*var(--u));margin-top:calc(1*var(--u));font-size:calc(1.5*var(--u));white-space:nowrap}
+#trip b{display:block;font-size:calc(2.2*var(--u));font-weight:600}
+#reset{position:absolute;top:calc(1*var(--u));inset-inline-start:calc(1*var(--u));color:var(--mu);font-size:calc(1.3*var(--u));padding:calc(.5*var(--u)) calc(.9*var(--u))}
 
 /* media */
 #media{display:flex;flex-direction:column;justify-content:space-between}
-#mApp{font-size:1.4rem}
-#mTitle{font-size:2.6rem;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:.6rem}
-#mArtist{font-size:1.7rem;margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mCtl{display:flex;justify-content:center;gap:1.2rem;align-items:center;direction:ltr}
-#mCtl button{flex:none;width:5.5rem;height:5.5rem;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:2.3rem}
-#mCtl #mPlay{width:7.5rem;height:7.5rem;background:var(--ac);color:var(--card);font-size:3rem}
-#mPerm{font-size:1.3rem;color:var(--ac);text-decoration:underline;align-self:flex-start}
+#mApp{font-size:calc(1.4*var(--u))}
+#mTitle{font-size:calc(2.6*var(--u));font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:calc(.6*var(--u))}
+#mArtist{font-size:calc(1.7*var(--u));margin-top:calc(.3*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mCtl{display:flex;justify-content:center;gap:calc(1.2*var(--u));align-items:center;direction:ltr}
+#mCtl button{flex:none;width:calc(5.5*var(--u));height:calc(5.5*var(--u));border-radius:50%;background:var(--ac2);color:var(--ac);font-size:calc(2.3*var(--u))}
+#mCtl #mPlay{width:calc(7.5*var(--u));height:calc(7.5*var(--u));background:var(--ac);color:var(--card);font-size:calc(3*var(--u))}
+#mPerm{font-size:calc(1.3*var(--u));color:var(--ac);text-decoration:underline;align-self:flex-start}
 
 /* OBD */
 #obd{display:flex;gap:.8rem;padding:1rem;align-items:center}
@@ -220,7 +221,7 @@ ar:{darbSet:"إعدادات درب",weather:"الطقس",wall:"الخلفية",a
   media:"الوسائط",nothing:"لا شيء يعمل الآن",mPerm:"اسمح بعرض اسم المقطع",allApps:"كل التطبيقات",search:"ابحث عن تطبيق…",
   hint:"اضغط لفتح التطبيق · اضغط مطوّلاً لتثبيته في الشريط أو إزالته",
   rpm:"الدورات",coolant:"حرارة المحرك",volt:"البطارية",fuel:"الوقود",load:"حمل المحرك",throttle:"الدواسة",intake:"حرارة الهواء",
-  on:"OBD متصل",connecting:"جاري الاتصال…",off:"OBD غير متصل",
+  on:"OBD متصل",connecting:"جاري الاتصال…",off:"OBD غير متصل",pick:"اختر قارئ OBD",scan:"🔍 بحث",scanning:"جاري البحث…",safe:"مساحة أسفل الشاشة (شريط المكيف)",
   prayers:["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"],in:"بعد",min:"د",am:"ص",pm:"م",
   gLook:"المظهر",gHome:"الشاشة الرئيسية",gCar:"السيارة",gSys:"النظام",
   lang:"اللغة",theme:"الثيم",accent:"لون التمييز",textSize:"حجم الخط",iconSize:"حجم الأيقونات",labels:"أسماء التطبيقات في الشريط",
@@ -236,7 +237,7 @@ en:{darbSet:"Darb settings",weather:"Weather",wall:"Wallpaper",anim:"Animated wa
   media:"Media",nothing:"Nothing playing",mPerm:"Allow showing the track title",allApps:"All apps",search:"Search apps…",
   hint:"Tap to open · long-press to pin to or unpin from the dock",
   rpm:"RPM",coolant:"Coolant",volt:"Battery",fuel:"Fuel",load:"Engine load",throttle:"Throttle",intake:"Intake air",
-  on:"OBD connected",connecting:"Connecting…",off:"OBD offline",
+  on:"OBD connected",connecting:"Connecting…",off:"OBD offline",pick:"Choose OBD reader",scan:"🔍 Scan",scanning:"Scanning…",safe:"Bottom margin (A/C bar)",
   prayers:["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],in:"in",min:"min",am:"AM",pm:"PM",
   gLook:"Look",gHome:"Home screen",gCar:"Car",gSys:"System",
   lang:"Language",theme:"Theme",accent:"Accent color",textSize:"Text size",iconSize:"Icon size",labels:"App names in dock",
@@ -250,7 +251,7 @@ let t=L.ar;
 
 // ---------- settings ----------
 const GAUGES=["rpm","coolant","volt","fuel","load","throttle","intake"];
-const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false,warn:120,wall:"auto",anim:true,
+const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false,warn:120,wall:"auto",anim:true,safe:10,
   order:["clock","speed","media"],hide:[],gauges:GAUGES.slice()};
 let cfg=Object.assign({},DEF,S.get("cfg",{}));
 const ACCENTS=["","#3fa7ff","#38d39f","#c9b26b","#ff8a3d","#ff5c8a","#a78bfa"];
@@ -261,7 +262,7 @@ function applyCfg(){
   t=L[cfg.lang];
   const h=document.documentElement,st=h.style;
   h.lang=cfg.lang;h.dir=cfg.lang==="ar"?"rtl":"ltr";h.dataset.t=cfg.theme;
-  st.setProperty("--z",ZOOM[cfg.z]);st.setProperty("--ico",ICO[cfg.ico]);
+  st.setProperty("--z",ZOOM[cfg.z]);st.setProperty("--safe",cfg.safe+"vh");st.setProperty("--ico",ICO[cfg.ico]);
   if(cfg.accent){st.setProperty("--ac",cfg.accent);st.setProperty("--ac2",cfg.accent+"2e")}
   else{st.removeProperty("--ac");st.removeProperty("--ac2")}
   document.body.classList.toggle("nolabels",!cfg.labels);
@@ -277,7 +278,15 @@ function applyCfg(){
   applyWall();
   buildObd();lastDay="";tick();renderDock();pollMedia();onObdStatus(obdState);
   if($("set").classList.contains("show"))buildSettings();
+  fit();
 }
+// shrink the top cards' contents until nothing overflows (screens and settings vary)
+function fit(){
+  const top=$("top"),cards=[...top.children].filter(c=>!c.hidden);
+  for(let f=1;f>=.5;f-=.04){top.style.setProperty("--fit",f.toFixed(2));
+    if(cards.every(c=>c.scrollHeight<=c.clientHeight+1&&c.scrollWidth<=c.clientWidth+1))break}
+}
+window.addEventListener("resize",fit);
 
 function buildSettings(){
   const rows=$("rows");rows.innerHTML="";
@@ -316,6 +325,7 @@ function buildSettings(){
      b.onclick=()=>{if(i){const o=cfg.order.slice();[o[i-1],o[i]]=[o[i],o[i-1]];cfg.order=o;applyCfg()}};c.append(b)});
    row(t.order,c,false,t.orderHint)}
   pick("ico",[["S",t.S],["M",t.M],["L",t.L]],"iconSize");
+  pick("safe",[0,5,8,10,12,15].map(v=>[v,v?v+"%":t.none]),"safe",false);
   pick("labels",[[true,t.yes],[false,t.no]],"labels");
   pick("h24",[[false,t.h12],[true,t.h24]],"timeFmt");
 
@@ -324,8 +334,10 @@ function buildSettings(){
    const cur=A.obdGet(),c=document.createElement("div");c.className="chips";
    for(const[k,v]of devs.map(d=>[d.a,d.n]).concat([["wifi","Wi‑Fi"],["",t.none]])){
      const b=document.createElement("button");b.textContent=v;if(k===cur)b.className="on";
-     b.onclick=()=>{A.obdSet(k);if(!k)onObdStatus("off");buildSettings()};c.append(b)}
-   row(t.reader,c)}
+     b.onclick=()=>{A.obdSet(k);buildSettings()};c.append(b)}
+   const sb=document.createElement("button");sb.textContent=scanning?t.scanning:t.scan;
+   sb.onclick=()=>{if(scanning)return;scanning=A.obdScan?A.obdScan():false;buildSettings();if(scanning)setTimeout(()=>{scanning=false;buildSettings()},8500)};c.append(sb);
+   row(t.reader,c,true,`<span id="obdWhy">${obdWhy}</span>`)}
   pick("warn",[[0,t.none],[100,"100"],[120,"120"],[140,"140"]],"speedWarn");
   multi("gauges",GAUGES,"gauges",true,true);
 
@@ -338,6 +350,7 @@ function buildSettings(){
   {const b=document.createElement("button");b.className="opt";b.textContent="↺";
    b.onclick=()=>{cfg=Object.assign({},DEF,{lang:cfg.lang});applyCfg()};row(t.reset,b)}
 }
+let scanning=false;
 function openSettings(){buildSettings();$("set").classList.add("show")}
 $("sClose").onclick=()=>$("set").classList.remove("show");
 
@@ -420,6 +433,7 @@ function applyWall(){
     $("wDesc").textContent=desc(wx);
     $("wMore").textContent=`↑${Math.round(wx.hi)}° ↓${Math.round(wx.lo)}° · ${Math.round(wx.wind)} ${t.wind}`;
   }
+  fit();
 }
 async function getWeather(force){
   if(!force&&wx&&Date.now()-wx.at<14*60e3)return applyWall();
@@ -474,7 +488,9 @@ window.onObd=d=>{
   if($("o_volt"))$("o_volt").classList.toggle("warn",d.volt!=null&&(d.volt<11.8||d.volt>15));
   if(d.speed!=null)showSpeed(d.speed);
 };
-window.onObdStatus=st=>{obdState=st;$("obdSt").textContent=t[st];if(st!=="on")$("obd").classList.add("off")};
+let obdWhy="";
+window.onObdStatus=(st,why)=>{obdState=st;obdWhy=why||"";$("obdSt").textContent=t[st];if(st!=="on")$("obd").classList.add("off");
+  if($("set").classList.contains("show")&&$("obdWhy"))$("obdWhy").textContent=obdWhy};
 $("obdSt").onclick=openSettings;
 
 // ---------- media ----------
@@ -550,7 +566,8 @@ window.onBack=closeAll;
 window.onResumeApp=()=>{loadApps();tick();pollMedia()};
 
 // ---------- start ----------
-loadApps();applyCfg();showTrip();
+loadApps();try{const o=JSON.parse(A.obdStatus());obdState=o.s;obdWhy=o.w}catch(e){}
+applyCfg();showTrip();
 setInterval(tick,1000);setInterval(pollMedia,2000);
 getWeather();setInterval(getWeather,15*60e3);
 </script>

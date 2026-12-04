@@ -2,22 +2,34 @@ package tech.ilatif.darb
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothSocket
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothProfile
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * Talks to an ELM327 OBD-II adapter (Bluetooth or Wi-Fi) and pushes readings to the UI as onObd({...}).
- * target = Bluetooth MAC address, or "wifi" for the usual Wi-Fi adapter at 192.168.0.10:35000.
+ * Talks to an ELM327 OBD-II adapter and pushes readings to the UI as onObd({...}).
+ * target = Bluetooth address (classic, falls back to BLE), "ble:<address>" for a BLE-only adapter,
+ * or "wifi" for the usual Wi-Fi adapter at 192.168.0.10:35000.
  */
 class Obd(private val act: MainActivity) {
     private val spp = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    private val cccd = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     @Volatile private var running = false
     @Volatile private var sock: Closeable? = null
     private lateinit var inp: InputStream
@@ -25,20 +37,20 @@ class Obd(private val act: MainActivity) {
 
     fun start(target: String) {
         stop()
-        if (target.isEmpty()) return
+        if (target.isEmpty()) return status("pick", "")
         running = true
         thread(isDaemon = true) {
             while (running) {
                 try {
-                    status("connecting")
+                    status("connecting", "")
                     connect(target)
                     for (c in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) cmd(c)
                     cmd("0100") // forces protocol search
-                    status("on")
+                    status("on", "")
                     while (running) poll()
                 } catch (e: Exception) {
                     close()
-                    if (running) { status("off"); Thread.sleep(5000) } // adapter off / car off → retry
+                    if (running) { status("off", e.message ?: e.javaClass.simpleName); Thread.sleep(5000) }
                 }
             }
         }
@@ -52,17 +64,76 @@ class Obd(private val act: MainActivity) {
     private fun connect(target: String) {
         if (target == "wifi") {
             val s = Socket(); s.connect(InetSocketAddress("192.168.0.10", 35000), 4000); s.soTimeout = 4000
-            sock = s; inp = s.getInputStream(); out = s.getOutputStream()
-        } else {
-            val bt = BluetoothAdapter.getDefaultAdapter() ?: throw IllegalStateException("no bluetooth")
-            bt.cancelDiscovery()
-            val dev = bt.getRemoteDevice(target)
-            val s: BluetoothSocket = try {
-                dev.createRfcommSocketToServiceRecord(spp).also { it.connect() }
-            } catch (e: Exception) {
-                dev.createInsecureRfcommSocketToServiceRecord(spp).also { it.connect() }
-            }
+            sock = s; inp = s.getInputStream(); out = s.getOutputStream(); return
+        }
+        val bt = BluetoothAdapter.getDefaultAdapter() ?: throw IOException("no bluetooth")
+        if (!bt.isEnabled) throw IOException("bluetooth is off")
+        bt.cancelDiscovery()
+        val dev = bt.getRemoteDevice(target.removePrefix("ble:"))
+        if (target.startsWith("ble:") || dev.type == BluetoothDevice.DEVICE_TYPE_LE) return connectBle(dev)
+        try {
+            val s = try { dev.createRfcommSocketToServiceRecord(spp).also { it.connect() } }
+            catch (e: IOException) { dev.createInsecureRfcommSocketToServiceRecord(spp).also { it.connect() } }
             sock = s; inp = s.inputStream; out = s.outputStream
+        } catch (e: IOException) {
+            if (dev.type == BluetoothDevice.DEVICE_TYPE_DUAL) connectBle(dev) else throw e
+        }
+    }
+
+    /** BLE ELM327 clones: one service with a notify characteristic (replies) and a write characteristic (commands). */
+    @Suppress("DEPRECATION")
+    @SuppressLint("MissingPermission")
+    private fun connectBle(dev: BluetoothDevice) {
+        val rx = LinkedBlockingQueue<ByteArray>()
+        val ready = CountDownLatch(1)
+        var tx: BluetoothGattCharacteristic? = null
+        val cb = object : BluetoothGattCallback() {
+            override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
+                if (state == BluetoothProfile.STATE_CONNECTED) g.discoverServices()
+                else { rx.offer(ByteArray(0)); ready.countDown() }
+            }
+            override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+                for (s in g.services) {
+                    if (s.uuid.toString().startsWith("0000180")) continue // generic access/info services
+                    val n = s.characteristics.firstOrNull { it.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0 }
+                    val w = s.characteristics.firstOrNull {
+                        it.properties and (BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+                    }
+                    if (n != null && w != null) {
+                        g.setCharacteristicNotification(n, true)
+                        n.getDescriptor(cccd)?.let { d -> d.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE; g.writeDescriptor(d) }
+                        tx = w; break
+                    }
+                }
+                ready.countDown()
+            }
+            override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) { rx.offer(c.value) }
+        }
+        val gatt = dev.connectGatt(act, false, cb, BluetoothDevice.TRANSPORT_LE)
+        sock = Closeable { gatt.disconnect(); gatt.close() }
+        if (!ready.await(12, TimeUnit.SECONDS)) throw IOException("BLE: no answer")
+        val w = tx ?: throw IOException("BLE: not an OBD reader")
+        Thread.sleep(400) // let the notification subscription settle
+        inp = object : InputStream() {
+            var buf = ByteArray(0); var i = 0
+            override fun read(): Int {
+                while (i >= buf.size) {
+                    buf = rx.poll(5, TimeUnit.SECONDS) ?: throw IOException("BLE: timeout")
+                    if (buf.isEmpty()) throw IOException("BLE: disconnected")
+                    i = 0
+                }
+                return buf[i++].toInt() and 0xff
+            }
+        }
+        out = object : OutputStream() {
+            val pending = ByteArrayOutputStream()
+            override fun write(b: Int) = pending.write(b)
+            override fun flush() {
+                w.value = pending.toByteArray(); pending.reset()
+                w.writeType = if (w.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0)
+                    BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                gatt.writeCharacteristic(w); Thread.sleep(40)
+            }
         }
     }
 
@@ -72,7 +143,7 @@ class Obd(private val act: MainActivity) {
         val sb = StringBuilder()
         while (true) {
             val b = inp.read()
-            if (b < 0) throw java.io.IOException("closed")
+            if (b < 0) throw IOException("closed")
             if (b == '>'.code) break
             sb.append(b.toChar())
         }
@@ -99,5 +170,8 @@ class Obd(private val act: MainActivity) {
         act.js("window.onObd&&onObd($o)")
     }
 
-    private fun status(s: String) = act.js("window.onObdStatus&&onObdStatus('$s')")
+    @Volatile var last: Pair<String, String> = "pick" to ""
+
+    private fun status(s: String, why: String) =
+        last.let { last = s to why }.let { act.js("window.onObdStatus&&onObdStatus('$s',${JSONObject.quote(why)})") }
 }
