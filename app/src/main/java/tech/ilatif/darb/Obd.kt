@@ -32,6 +32,9 @@ class Obd(private val act: MainActivity) {
     private val cccd = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     @Volatile private var running = false
     @Volatile private var sock: Closeable? = null
+    @Volatile private var deadline = 0L
+    @Volatile private var timedOut = false
+    @Volatile private var generation = 0
     private lateinit var inp: InputStream
     private lateinit var out: OutputStream
 
@@ -39,18 +42,29 @@ class Obd(private val act: MainActivity) {
         stop()
         if (target.isEmpty()) return status("pick", "")
         running = true
+        val gen = ++generation
+        val alive = { running && gen == generation }
+        thread(isDaemon = true) { // watchdog
+            while (alive()) {
+                Thread.sleep(500)
+                if (deadline > 0 && System.currentTimeMillis() > deadline) { timedOut = true; deadline = 0; close() }
+            }
+        }
         thread(isDaemon = true) {
-            while (running) {
+            while (alive()) {
                 try {
-                    status("connecting", "")
+                    status("connecting", target)
+                    deadline = System.currentTimeMillis() + 20000; timedOut = false
                     connect(target)
+                    deadline = 0
                     for (c in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) cmd(c)
                     cmd("0100") // forces protocol search
                     status("on", "")
-                    while (running) poll()
+                    while (alive()) poll()
                 } catch (e: Exception) {
-                    close()
-                    if (running) { status("off", e.message ?: e.javaClass.simpleName); Thread.sleep(5000) }
+                    close(); deadline = 0
+                    val why = if (timedOut) "no reply from the reader (wrong device, or another app is using it)" else e.message ?: e.javaClass.simpleName
+                    if (alive()) { status("off", why); Thread.sleep(5000) }
                 }
             }
         }
@@ -139,12 +153,13 @@ class Obd(private val act: MainActivity) {
 
     /** Sends one command and returns the reply up to the '>' prompt, spaces removed. */
     private fun cmd(c: String): String {
+        deadline = System.currentTimeMillis() + if (c == "0100" || c == "ATZ") 15000 else 6000
         out.write("$c\r".toByteArray()); out.flush()
         val sb = StringBuilder()
         while (true) {
             val b = inp.read()
             if (b < 0) throw IOException("closed")
-            if (b == '>'.code) break
+            if (b == '>'.code) { deadline = 0; break }
             sb.append(b.toChar())
         }
         return sb.toString().replace(" ", "").replace("\r", "\n").trim()

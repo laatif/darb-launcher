@@ -6,7 +6,8 @@ Minimal, fast Arabic home screen for landscape Android head units (built for a 1
 - Next-prayer countdown (Umm al-Qura method, follows GPS location, Madinah by default)
 - Live OBD-II from an ELM327 adapter (Bluetooth or Wi-Fi): RPM, coolant, battery volts, fuel, engine load, throttle, intake temp; OBD speed replaces GPS speed when connected
 - GPS speedometer + trip (distance, drive time, top speed; auto new trip after 3 h parked)
-- Now-playing card with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
+- Google Maps card (live map of where you are; tap it to open Google Maps)
+- Now-playing card (tap it to open the playing app) with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
 - Dock of pinned apps + searchable app drawer (long-press to pin/unpin)
 - Weather (Open-Meteo, no API key) with a matching animated wallpaper: sunny, clear night, cloudy, fog, rain, storm with lightning, snow, dust; or pick one fixed, or turn it off
 - Arabic / English interface (switch in Darb settings)
