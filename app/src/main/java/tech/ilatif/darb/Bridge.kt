@@ -185,6 +185,9 @@ class Bridge(private val act: MainActivity) : LocationListener {
     fun obdStatus(): String = JSONObject().put("s", obd.last.first).put("w", obd.last.second).toString()
 
     @JavascriptInterface
+    fun obdLog(): String = obd.logText()
+
+    @JavascriptInterface
     fun obdGet() = prefs.getString("obd", "") ?: ""
 
     @JavascriptInterface

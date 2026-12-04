@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothSocket
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -53,17 +54,20 @@ class Obd(private val act: MainActivity) {
         thread(isDaemon = true) {
             while (alive()) {
                 try {
-                    status("connecting", target)
+                    status("connecting", target); log("connecting to $target")
                     deadline = System.currentTimeMillis() + 20000; timedOut = false
                     connect(target)
                     deadline = 0
-                    for (c in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) cmd(c)
-                    cmd("0100") // forces protocol search
-                    status("on", "")
+                    log("socket open, sending ATZ")
+                    log("ATZ → " + cmd("ATZ").replace("\n", " ").take(40))
+                    for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) cmd(c)
+                    log("0100 → " + cmd("0100").replace("\n", " ").take(40)) // forces protocol search
+                    status("on", ""); log("connected ✓")
                     while (alive()) poll()
                 } catch (e: Exception) {
                     close(); deadline = 0
                     val why = if (timedOut) "no reply from the reader (wrong device, or another app is using it)" else e.message ?: e.javaClass.simpleName
+                    log("failed: $why")
                     if (alive()) { status("off", why); Thread.sleep(5000) }
                 }
             }
@@ -84,14 +88,26 @@ class Obd(private val act: MainActivity) {
         if (!bt.isEnabled) throw IOException("bluetooth is off")
         bt.cancelDiscovery()
         val dev = bt.getRemoteDevice(target.removePrefix("ble:"))
-        if (target.startsWith("ble:") || dev.type == BluetoothDevice.DEVICE_TYPE_LE) return connectBle(dev)
-        try {
-            val s = try { dev.createRfcommSocketToServiceRecord(spp).also { it.connect() } }
-            catch (e: IOException) { dev.createInsecureRfcommSocketToServiceRecord(spp).also { it.connect() } }
-            sock = s; inp = s.inputStream; out = s.outputStream
-        } catch (e: IOException) {
-            if (dev.type == BluetoothDevice.DEVICE_TYPE_DUAL) connectBle(dev) else throw e
+        val types = mapOf(1 to "classic", 2 to "BLE", 3 to "dual")
+        log("device: ${dev.name ?: "?"}  type=${types[dev.type] ?: "unknown"}  paired=${dev.bondState == BluetoothDevice.BOND_BONDED}")
+        if (target.startsWith("ble:") || dev.type == BluetoothDevice.DEVICE_TYPE_LE) { log("BLE connect…"); return connectBle(dev) }
+        val ways = listOf<Pair<String, () -> BluetoothSocket>>(
+            "secure" to { dev.createRfcommSocketToServiceRecord(spp) },
+            "insecure" to { dev.createInsecureRfcommSocketToServiceRecord(spp) },
+            "channel 1" to { dev.javaClass.getMethod("createRfcommSocket", Int::class.java).invoke(dev, 1) as BluetoothSocket }
+        )
+        var err: Exception? = null
+        for ((name, make) in ways) {
+            try {
+                log("RFCOMM $name…")
+                val s = make(); sock = s
+                deadline = System.currentTimeMillis() + 15000
+                s.connect()
+                inp = s.inputStream; out = s.outputStream; return
+            } catch (e: Exception) { log("  $name: ${e.message}"); err = e; close(); if (timedOut) timedOut = false }
         }
+        if (dev.type == BluetoothDevice.DEVICE_TYPE_DUAL || dev.type == BluetoothDevice.DEVICE_TYPE_UNKNOWN) { log("BLE connect…"); return connectBle(dev) }
+        throw err ?: IOException("could not connect")
     }
 
     /** BLE ELM327 clones: one service with a notify characteristic (replies) and a write characteristic (commands). */
@@ -186,6 +202,12 @@ class Obd(private val act: MainActivity) {
     }
 
     @Volatile var last: Pair<String, String> = "pick" to ""
+    private val logLines = java.util.ArrayDeque<String>()
+    fun log(m: String) = synchronized(logLines) {
+        logLines.addLast(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + "  " + m)
+        while (logLines.size > 14) logLines.removeFirst()
+    }
+    fun logText() = synchronized(logLines) { logLines.joinToString("\n") }
 
     private fun status(s: String, why: String) =
         last.let { last = s to why }.let { act.js("window.onObdStatus&&onObdStatus('$s',${JSONObject.quote(why)})") }

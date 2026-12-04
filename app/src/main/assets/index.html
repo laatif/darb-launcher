@@ -174,6 +174,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1.6rem 1rem;align-content:start;padding-top:.5rem}
 #grid .pin img{outline:.35rem solid var(--ac);outline-offset:.2rem}
 #hint{font-size:1.3rem}
+#obdLog{font:1.25rem/1.45 ui-monospace,monospace;direction:ltr;text-align:left;white-space:pre-wrap;color:var(--mu);margin:0;width:100%;user-select:text}
 #rows{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-content:start}
 #rows h3{grid-column:1/-1;font-size:1.6rem;color:var(--ac);margin-top:.8rem}
 .row{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.1rem 1.4rem;font-size:1.7rem}
@@ -390,7 +391,9 @@ function buildSettings(){
      b.onclick=()=>{A.obdSet(k);buildSettings()};c.append(b)}
    const sb=document.createElement("button");sb.textContent=scanning?t.scanning:t.scan;
    sb.onclick=()=>{if(scanning)return;scanning=A.obdScan?A.obdScan():false;buildSettings();if(scanning)setTimeout(()=>{scanning=false;buildSettings()},8500)};c.append(sb);
-   row(t.reader,c,true,`<span id="obdWhy">${obdWhy}</span>`)}
+   row(t.reader,c,true,`<span id="obdWhy">${obdWhy}</span>`)
+   const lg=document.createElement("pre");lg.id="obdLog";lg.textContent=A.obdLog?A.obdLog():"";
+   const r=document.createElement("div");r.className="row wide";r.append(lg);rows.append(r)}
   pick("warn",[[0,t.none],[100,"100"],[120,"120"],[140,"140"]],"speedWarn");
   multi("gauges",GAUGES,"gauges",true,true);
 
@@ -404,6 +407,7 @@ function buildSettings(){
    b.onclick=()=>{cfg=Object.assign({},DEF,{lang:cfg.lang});applyCfg()};row(t.reset,b)}
 }
 let scanning=false;
+setInterval(()=>{if($("set").classList.contains("show")&&$("obdLog")&&A.obdLog)$("obdLog").textContent=A.obdLog()},2000);
 function openSettings(){buildSettings();$("set").classList.add("show")}
 $("sClose").onclick=()=>$("set").classList.remove("show");
 
