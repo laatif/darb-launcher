@@ -126,6 +126,16 @@ button{font:inherit;color:inherit;background:none;border:0}
 #mapTag{position:absolute;bottom:1rem;inset-inline-start:1rem;background:var(--card);color:var(--tx);border-radius:99rem;padding:.5rem 1.1rem;font-size:1.4rem;box-shadow:0 .2rem .8rem rgba(0,0,0,.25)}
 #media{cursor:pointer}
 
+/* screensaver: tap the clock; black background, content drifts each minute to avoid burn-in */
+#saver{position:fixed;inset:0;background:#000;color:#eee;z-index:9;display:none}
+#saver.show{display:block}
+#svBox{position:absolute;text-align:center;transform:translate(-50%,-50%);transition:left 2s,top 2s}
+#svTime{font-size:min(30vh,17vw);font-weight:200;line-height:1;letter-spacing:-.02em}
+#svDate{font-size:min(4.2vh,2.4vw);color:#aaa;margin-top:1vh;white-space:nowrap}
+#svTime small{font-size:.22em;color:#888;margin-inline-start:.3em}
+#svWx{font-size:min(5vh,2.8vw);color:#ccc;margin-top:2vh}
+#clock{cursor:pointer}
+
 /* OBD */
 #obd{display:flex;gap:.8rem;padding:1rem;align-items:center}
 #obd>div{flex:1;text-align:center}
@@ -196,6 +206,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 </section>
 <section class="card off" id="obd"><button id="obdSt"></button></section>
 <section class="card" id="dock"></section>
+
+<div id="saver"><div id="svBox"><div id="svTime" class="num"></div><div id="svDate"></div><div id="svWx"></div></div></div>
 
 <div class="sheet" id="drawer">
   <div class="bar"><input id="q"><button id="dClose" data-i="close"></button></div>
@@ -377,6 +389,7 @@ function tick(){
     renderPray();
   }
   nextPrayer(d);
+  if(typeof saverTick==="function")saverTick(d);
 }
 
 // ---------- prayer times: Umm al-Qura method (Fajr 18.5°, Isha 90 min after Maghrib, 120 in Ramadan) ----------
@@ -582,7 +595,24 @@ for(const box of[$("dock"),$("grid")]){
   box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){A.open(b.dataset.p);closeAll()}});
   longPress(box,e=>{const b=e.target.closest("[data-p]");if(b)togglePin(b.dataset.p)});
 }
-window.onBack=closeAll;
+window.onBack=()=>{closeAll();closeSaver()};
+
+// ---------- screensaver ----------
+let svMin=-1;
+function saverTick(d){
+  if(!$("saver").classList.contains("show"))return;
+  $("svTime").innerHTML=$("time").textContent+`<small>${$("ampm").textContent}</small>`;
+  if(d.getMinutes()!==svMin){            // once a minute: refresh text and move a little
+    svMin=d.getMinutes();
+    $("svDate").textContent=$("greg").textContent+" · "+$("hijri").textContent;
+    $("svWx").textContent=$("wNow").hidden?"":$("wIcon").textContent+" "+$("wTemp").textContent+"  "+$("wDesc").textContent;
+    $("svBox").style.left=(35+Math.random()*30)+"%";$("svBox").style.top=(38+Math.random()*24)+"%";
+  }
+}
+function openSaver(){svMin=-1;$("saver").classList.add("show");saverTick(new Date())}
+function closeSaver(){$("saver").classList.remove("show")}
+$("clock").onclick=openSaver;
+$("saver").onclick=closeSaver;
 window.onResumeApp=()=>{loadApps();tick();pollMedia()};
 
 // ---------- start ----------

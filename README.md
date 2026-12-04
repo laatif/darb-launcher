@@ -2,7 +2,7 @@
 
 Minimal, fast Arabic home screen for landscape Android head units (built for a 14.6" TS10 / UIS7862; scales to any landscape resolution).
 
-- Clock, Gregorian + Umm al-Qura Hijri date
+- Clock, Gregorian + Umm al-Qura Hijri date (tap the clock for a full-screen night-clock screensaver)
 - Next-prayer countdown (Umm al-Qura method, follows GPS location, Madinah by default)
 - Live OBD-II from an ELM327 adapter (Bluetooth or Wi-Fi): RPM, coolant, battery volts, fuel, engine load, throttle, intake temp; OBD speed replaces GPS speed when connected
 - GPS speedometer + trip (distance, drive time, top speed; auto new trip after 3 h parked)
