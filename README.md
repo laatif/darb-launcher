@@ -10,7 +10,7 @@ Minimal, fast Arabic home screen for landscape Android head units (built for a 1
 - Now-playing card (tap it to open the playing app) with ⏮ ⏯ ⏭ for NewPipe, Spotify, YouTube, etc.
 - Dock of pinned apps + searchable app drawer (long-press to pin/unpin)
 - Weather (Open-Meteo, no API key) with a matching animated wallpaper: sunny, clear night, cloudy, fog, rain, storm with lightning, snow, dust; or pick one fixed, or turn it off
-- Launcher manager: 8 launchers in one APK with a preview picker — Classic, Map first, Driver, Gauges (round speedometer + RPM), Dashboard (side app rail), Big buttons (6 huge driving actions), App tiles, Minimal
+- Launcher manager: 9 launchers in one APK with a preview picker — Classic, Map first, Driver, Gauges (round speedometer + RPM), Cockpit (round gauge + curved metal side buttons), Dashboard (side app rail), Big buttons (6 huge driving actions), App tiles, Minimal
 - 5 themes: White, Night, Sand, Olive, Black
 - Screensaver (tap the clock): time, date, weather, live speed, now playing; pick its color and what it shows
 - Arabic / English interface (switch in Darb settings)

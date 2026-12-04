@@ -166,6 +166,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #big{display:none;flex:1;min-height:0;gap:1rem}
 [data-l=buttons] #strip,[data-l=tiles] #strip{display:flex}
 [data-l=buttons] #big,[data-l=tiles] #big{display:grid}
+[data-l=cockpit] #big{display:grid}
 [data-l=buttons] #top,[data-l=tiles] #top,[data-l=buttons] #dock,[data-l=tiles] #dock{display:none}
 [data-l=buttons] #big{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
 [data-l=tiles] #big{grid-template-columns:repeat(var(--tc,6),1fr);grid-auto-rows:minmax(0,1fr)}
@@ -181,6 +182,46 @@ button{font:inherit;color:inherit;background:none;border:0}
 [data-l=dash] #dock{grid-row:1/3;grid-column:1;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding:1rem .6rem;--ico:5.2rem}
 [data-l=dash] #dock .app{width:calc(var(--ico) + 1.6rem)}[data-l=dash] #dock .app span{display:none}
 [data-l=dash] #top,[data-l=dash] #obd{grid-column:2}
+
+/* cockpit: round speedometer in the middle, three curved buttons on each side, dark metal look */
+[data-l=cockpit] body{background:radial-gradient(ellipse at 50% 50%,#2b2e35 0,#15171b 55%,#08090b 100%)}
+[data-l=cockpit] body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 6px)}
+[data-l=cockpit] #top,[data-l=cockpit] #dock,[data-l=cockpit] #strip{display:none}
+[data-l=cockpit] #big{display:grid;grid-template-columns:1fr minmax(0,1.15fr) 1fr;align-items:center;gap:0;position:relative}
+.ckSide{display:flex;flex-direction:column;gap:1.4rem;justify-content:center;height:100%}
+.ckB{display:flex;align-items:center;gap:1.2rem;height:9.5rem;color:#f2f3f5;font-size:3rem;font-weight:800;letter-spacing:.02em;position:relative;
+  background:linear-gradient(180deg,#4a4e57 0,#2c2f36 48%,#1d1f24 100%);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 .6rem 1.4rem rgba(0,0,0,.55)}
+.ckB:active{filter:brightness(1.3)}
+.ckB .lbl{flex:1;text-align:center;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.ckB .lbl::after{content:"";display:block;height:.45rem;width:60%;margin:.6rem auto 0;border-radius:1rem;background:var(--ac);opacity:.85}
+.ckB i{width:7.4rem;height:7.4rem;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;
+  background:radial-gradient(circle at 50% 35%,#40444c,#1b1d21);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 4px rgba(255,255,255,.12)}
+.ckB svg{width:3.6rem;height:3.6rem;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ckB svg .f{fill:#fff;stroke:none}
+/* curve: outer ends round, inner ends square, inner icon sits toward the gauge */
+#ckS{border-start-start-radius:99rem;border-end-start-radius:99rem}
+.ckS .ckB{border-radius:6rem 1.4rem 1.4rem 6rem;padding-inline-start:3rem;margin-inline-end:-1rem}
+.ckE .ckB{border-radius:1.4rem 6rem 6rem 1.4rem;padding-inline-end:3rem;margin-inline-start:-1rem;flex-direction:row-reverse}
+[dir=rtl] .ckS .ckB{border-radius:1.4rem 6rem 6rem 1.4rem}[dir=rtl] .ckE .ckB{border-radius:6rem 1.4rem 1.4rem 6rem}
+.ckS .ckB:nth-child(1),.ckS .ckB:nth-child(3){margin-inline-start:2.5rem}
+.ckE .ckB:nth-child(1),.ckE .ckB:nth-child(3){margin-inline-end:2.5rem}
+#ckMid{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+#ckTime{font-size:5.2rem;font-weight:800;color:#fff;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#ckSub{font-size:1.5rem;color:#aab;margin:.3rem 0 .4rem}
+#ckRing{width:min(100%,58vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle,#1a1c20 0 55%,#2a2d33 56% 63%,#111214 64%);border:.5rem solid #3b3f47;
+  box-shadow:0 0 0 .3rem #15171a,0 1rem 3rem rgba(0,0,0,.7),inset 0 0 2rem rgba(0,0,0,.8)}
+#ckRing #gSvg{width:92%;height:92%}
+#ckRing #gNum{font-size:40px;transform:translateY(8px)}
+#ckMedia{text-align:center;color:#e8e8ea;font-size:1.9rem;font-weight:700;margin-top:.6rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ckMedia small{display:block;font-size:1.4rem;font-weight:500;color:#9aa}
+.ckCtl{display:flex;gap:2.4rem;margin-top:.4rem;direction:ltr}
+.ckCtl button{font-size:2.4rem;color:#ddd;padding:.2rem 1rem}
+.ckCorner{position:absolute;bottom:.4rem;display:flex;gap:1.6rem;font-size:1.6rem;color:#cfd2d8;align-items:center}
+.ckCorner.s{inset-inline-start:2rem}.ckCorner.e{inset-inline-end:2rem}
+.ckCorner button{font-size:2.6rem;color:#d8dbe0}
 
 /* launcher picker */
 #lpGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;align-content:start}
@@ -306,10 +347,10 @@ const pad=n=>String(n).padStart(2,"0");
 
 // ---------- language ----------
 const L={
-ar:{darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
-  layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
+ar:{ck_radio:"راديو",ck_nav:"ملاحة",ck_music:"موسيقى",ck_phone:"هاتف",ck_web:"إنترنت",ck_apps:"تطبيقات",darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
+  layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",cockpit:"قمرة القيادة",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
   lpDesc:{classic:"بطاقات الساعة والسرعة والوسائط والخريطة بترتيبك",map:"خريطة كبيرة وبجانبها الساعة والسرعة والوسائط",driver:"رقم سرعة ضخم في المنتصف",
-    gauges:"عداد سرعة دائري مع دورات المحرك من OBD",dash:"تطبيقاتك في شريط جانبي، والخريطة والوسائط في المنتصف",
+    gauges:"عداد سرعة دائري مع دورات المحرك من OBD",cockpit:"عداد دائري كبير في المنتصف و٣ أزرار معدنية منحنية على كل جانب",dash:"تطبيقاتك في شريط جانبي، والخريطة والوسائط في المنتصف",
     buttons:"٦ أزرار ضخمة ملونة: ملاحة، موسيقى، هاتف، فيديو — أقل تشتيت أثناء القيادة",tiles:"شبكة مربعات كبيرة لتطبيقاتك المثبتة مع شريط معلومات",minimal:"الساعة والسرعة فقط"},
   nav:"الملاحة",music:"الموسيقى",phone:"الهاتف",video:"الفيديو",apps:"التطبيقات",
   gSaver:"شاشة التوقف (اضغط الساعة)",svColor:"لون الساعة",svShowL:"ما يظهر فيها",svTry:"تجربة شاشة التوقف",date:"التاريخ",map:"الخريطة",weather:"الطقس",wall:"الخلفية",anim:"حركة الخلفية",hum:"رطوبة",wind:"كم/س رياح",
@@ -328,10 +369,10 @@ ar:{darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر 
   open:"فتح",yes:"نعم",no:"لا",none:"إيقاف",auto:"تلقائي",S:"صغير",M:"متوسط",L:"كبير",h12:"١٢ ساعة",h24:"٢٤ ساعة",
   clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
   themes:{white:"أبيض",night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
-en:{darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
-  layouts:{classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
+en:{ck_radio:"RADIO",ck_nav:"NAVI",ck_music:"MUSIC",ck_phone:"PHONE",ck_web:"INTERNET",ck_apps:"APPS",darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
+  layouts:{classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",cockpit:"Cockpit",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
   lpDesc:{classic:"Clock, speed, media and map cards in your order",map:"Big map with clock, speed and media beside it",driver:"Huge speed number in the middle",
-    gauges:"Round speedometer with engine RPM from OBD",dash:"Your apps in a side rail, map and media in the middle",
+    gauges:"Round speedometer with engine RPM from OBD",cockpit:"Big round speedometer in the middle with 3 curved metal buttons on each side",dash:"Your apps in a side rail, map and media in the middle",
     buttons:"6 huge colored buttons: navigation, music, phone, video — least distraction while driving",tiles:"Big tiles for your pinned apps with an info bar",minimal:"Just the clock and speed"},
   nav:"Navigation",music:"Music",phone:"Phone",video:"Video",apps:"Apps",
   gSaver:"Screensaver (tap the clock)",svColor:"Clock color",svShowL:"What it shows",svTry:"Try the screensaver",date:"Date",map:"Map",weather:"Weather",wall:"Wallpaper",anim:"Animated wallpaper",hum:"humidity",wind:"km/h wind",
@@ -369,6 +410,7 @@ const LAYOUTS={
     pv:"0,0,8.5,5.5a|8.7,0,7.3,2.7|8.7,2.8,7.3,2.7|0,5.8,16,1.2|0,7.2,16,1.8"},
   dash:{cards:["map","media","clock"],areas:'"map media" "map clock"',cols:"1.7fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)",
     pv:"0,0,1.8,9a|2,0,8.6,7.6|10.8,0,5.2,3.7|10.8,3.9,5.2,3.7|2,7.8,14,1.2"},
+  cockpit:{noObd:true,pv:"0,1.5,4.6,1.8|0,3.6,4.6,1.8|0,5.7,4.6,1.8|5.2,.6,5.6,7.8a|11.4,1.5,4.6,1.8|11.4,3.6,4.6,1.8|11.4,5.7,4.6,1.8"},
   buttons:{noObd:true,pv:"0,0,16,1.4|0,1.6,5.2,3.6a|5.4,1.6,5.2,3.6|10.8,1.6,5.2,3.6a|0,5.4,5.2,3.6|5.4,5.4,5.2,3.6a|10.8,5.4,5.2,3.6"},
   tiles:{pv:"0,0,16,1.4|0,1.6,2.5,2.3|2.7,1.6,2.5,2.3|5.4,1.6,2.5,2.3|8.1,1.6,2.5,2.3|10.8,1.6,2.5,2.3|13.5,1.6,2.5,2.3|0,4.1,2.5,2.3|2.7,4.1,2.5,2.3|5.4,4.1,2.5,2.3a|8.1,4.1,2.5,2.3|0,7.8,16,1.2"},
   minimal:{cards:["clock","speed"],areas:'"clock speed"',cols:"1.5fr 1fr",noObd:true,pv:"0,0,9.5,7a|9.7,0,6.3,7|0,7.2,16,1.8"}
@@ -517,6 +559,7 @@ function tick(){
   }
   nextPrayer(d);
   if(typeof saverTick==="function")saverTick(d);
+  if(typeof ckUpdate==="function")ckUpdate();
   if(cfg.layout==="buttons"||cfg.layout==="tiles"){
     $("stTime").textContent=$("time").textContent+" "+$("ampm").textContent;$("stDate").textContent=$("greg").textContent;
     $("stWx").textContent=$("wNow").hidden?"":$("wIcon").textContent+" "+$("wTemp").textContent;
@@ -672,8 +715,9 @@ function pollMedia(){
   $("mApp").textContent=a?a.l:t.media;
   $("mPlay").textContent=m.playing?"⏸":"▶";
   curMedia=m.playing&&m.title?"♪ "+m.title+(m.artist?" — "+m.artist:""):"";
+  curMediaT=m.title||"";curMediaA=m.artist||(a?a.l:"");ckUpdate();
 }
-let curMedia="";
+let curMedia="",curMediaT="",curMediaA="";
 document.querySelectorAll("#mCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
 $("media").onclick=e=>{if(!e.target.closest("button"))A.open(mediaApp||yt()||"")};
 $("mPerm").onclick=()=>A.settings("media");
@@ -716,8 +760,18 @@ function renderDock(){
 }
 // "buttons": six huge colored actions; "tiles": a grid of your pinned apps (+ all apps, settings)
 const firstApp=list=>list.map(p=>p==="YOUTUBE"?yt():p).find(p=>p&&apps.some(a=>a.p===p));
+// small line icons for the cockpit buttons
+const ICN={
+  radio:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8 17 3"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>',
+  nav:'<path class="f" d="M12 2 4.5 21 12 17l7.5 4z"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  phone:'<path d="M5 3h3.5l1.5 4.5-2.2 1.4a12 12 0 0 0 7.3 7.3l1.4-2.2L21 15.5V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  apps:'<rect class="f" x="4" y="4" width="4" height="4" rx="1"/><rect class="f" x="10" y="4" width="4" height="4" rx="1"/><rect class="f" x="16" y="4" width="4" height="4" rx="1"/><rect class="f" x="4" y="10" width="4" height="4" rx="1"/><rect class="f" x="10" y="10" width="4" height="4" rx="1"/><rect class="f" x="16" y="10" width="4" height="4" rx="1"/><rect class="f" x="4" y="16" width="4" height="4" rx="1"/><rect class="f" x="10" y="16" width="4" height="4" rx="1"/><rect class="f" x="16" y="16" width="4" height="4" rx="1"/>'};
+const findApp=re=>(apps.find(a=>re.test(a.p)||re.test(a.l))||{}).p;
 function renderBig(){
   const big=$("big");
+  if($("gSvg").parentNode!==$("gauge"))$("gauge").append($("gSvg"));   // the speedometer lives in the gauge card unless the cockpit borrows it
   if(cfg.layout==="buttons"){
     const acts=[
       ["nav","🧭","#1e88e5",()=>A.open(firstApp(["com.google.android.apps.maps","com.waze"])||"")],
@@ -728,6 +782,22 @@ function renderBig(){
       ["darbSet","⚙","#f4511e",openSettings]];
     big.innerHTML=acts.map(([k,ic,c],i)=>`<button class="bigB" data-i2="${i}" style="background:${c}"><i>${ic}</i>${t[k]||t[k+"L"]}</button>`).join("");
     big.querySelectorAll(".bigB").forEach(b=>b.onclick=()=>acts[b.dataset.i2][3]());
+  }else if(cfg.layout==="cockpit"){
+    const S3=[["radio",()=>A.open(findApp(/radio|\.fm|tuner/i)||"")],["nav",()=>A.open(firstApp(["com.google.android.apps.maps","com.waze"])||"")],
+              ["music",()=>A.open(mediaApp||firstApp(["com.spotify.music","YOUTUBE"])||"")]];
+    const E3=[["phone",()=>A.open(firstApp(["com.android.dialer","com.google.android.dialer","com.zjinnova.zlink"])||findApp(/bt|phone|dial/i)||"")],
+              ["web",()=>A.open(firstApp(["com.android.chrome"])||findApp(/browser/i)||"")],["apps",openDrawer]];
+    const btn=([k],i,side)=>`<button class="ckB" data-s="${side}" data-n="${i}"><span class="lbl">${t["ck_"+k]}</span><i><svg viewBox="0 0 24 24">${ICN[k]}</svg></i></button>`;
+    big.innerHTML=`<div class="ckSide ckS">${S3.map((x,i)=>btn(x,i,"s")).join("")}</div>
+      <div id="ckMid"><div id="ckTime" class="num"></div><div id="ckSub"></div><div id="ckRing"></div>
+        <div id="ckMedia"></div><div class="ckCtl"><button data-c="prev">⏮</button><button data-c="play" id="ckPlay">▶</button><button data-c="next">⏭</button></div></div>
+      <div class="ckSide ckE">${E3.map((x,i)=>btn(x,i,"e")).join("")}</div>
+      <div class="ckCorner s"><span id="ckTrip" class="num"></span></div><div class="ckCorner e"><button id="ckSet">⚙</button></div>`;
+    $("ckRing").append($("gSvg"));
+    big.querySelectorAll(".ckB").forEach(b=>b.onclick=()=>(b.dataset.s==="s"?S3:E3)[b.dataset.n][1]());
+    big.querySelectorAll(".ckCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
+    $("ckMedia").onclick=()=>A.open(mediaApp||yt()||"");$("ckSet").onclick=openSettings;
+    ckUpdate();
   }else if(cfg.layout==="tiles"){
     const pins=S.get("pins",[]).map(p=>apps.find(a=>a.p===p)).filter(Boolean);
     const n=pins.length+2,cols=n<=8?4:n<=12?6:7;big.style.setProperty("--tc",cols);
@@ -736,6 +806,15 @@ function renderBig(){
     big.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>A.open(b.dataset.p));
     $("tAll").onclick=openDrawer;$("tSet").onclick=openSettings;
   }else big.innerHTML="";
+}
+
+function ckUpdate(){
+  if(cfg.layout!=="cockpit"||!$("ckTime"))return;
+  $("ckTime").textContent=$("time").textContent;
+  $("ckSub").textContent=$("greg").textContent+($("wNow").hidden?"":"  ·  "+$("wIcon").textContent+" "+$("wTemp").textContent);
+  $("ckMedia").innerHTML=curMediaT?`${curMediaT}<small>${curMediaA}</small>`:`${t.media}<small>${t.nothing}</small>`;
+  $("ckPlay").textContent=$("mPlay").textContent;
+  $("ckTrip").textContent=trip.km.toFixed(1)+" "+t.km;
 }
 
 // ---------- analog speedometer (0–200 km/h) with an RPM ring (0–8000) ----------
