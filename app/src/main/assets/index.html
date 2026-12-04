@@ -9,11 +9,13 @@
 [data-t=sand]{--bg:#efe8dc;--card:#fbf7f0;--line:#e1d6c3;--tx:#2b2418;--mu:#867a66;--ac:#b5762a;--ac2:#f1e2cb;--warn:#c4412a}
 [data-t=olive]{--bg:#16190f;--card:#20251a;--line:#2e3524;--tx:#eef0e4;--mu:#9aa287;--ac:#c9b26b;--ac2:#3a3a22;--warn:#ff7a4d}
 [data-t=oled]{--bg:#000;--card:#0c0c0c;--line:#1c1c1c;--tx:#f2f2f2;--mu:#7d7d7d;--ac:#38d39f;--ac2:#0d2b21;--warn:#ff5c5c}
+[data-t=white]{--bg:#eef0f3;--card:#fff;--line:#e2e5ea;--tx:#14171c;--mu:#6b7280;--ac:#0a84ff;--ac2:#e7f1ff;--warn:#e5483b}
 /* with a weather wallpaper the cards turn semi-transparent (no blur: blur is slow on head units) */
-.wx .card{background:rgba(12,18,30,.8);border-color:rgba(255,255,255,.08)}
-.wx[data-t=sand] .card{background:rgba(251,247,240,.85)}
-.wx[data-t=olive] .card{background:rgba(32,37,26,.82)}
-.wx[data-t=oled] .card{background:rgba(0,0,0,.78)}
+.wx .card{background:rgba(19,28,46,.88);border-color:rgba(255,255,255,.08)}
+.wx[data-t=sand] .card{background:rgba(251,247,240,.92);border-color:rgba(0,0,0,.06)}
+.wx[data-t=olive] .card{background:rgba(32,37,26,.9)}
+.wx[data-t=oled] .card{background:rgba(8,8,8,.86)}
+.wx[data-t=white] .card{background:rgba(255,255,255,.93);border-color:rgba(0,0,0,.06)}
 .wx{background:#000}.wx body{background:transparent}
 
 /* weather in the clock card */
@@ -133,8 +135,17 @@ button{font:inherit;color:inherit;background:none;border:0}
 #svTime{font-size:min(30vh,17vw);font-weight:200;line-height:1;letter-spacing:-.02em}
 #svDate{font-size:min(4.2vh,2.4vw);color:#aaa;margin-top:1vh;white-space:nowrap}
 #svTime small{font-size:.22em;color:#888;margin-inline-start:.3em}
+#saver{--sv:#fff}
+#svTime{color:var(--sv)}
 #svWx{font-size:min(5vh,2.8vw);color:#ccc;margin-top:2vh}
+#svSpeed{font-size:min(9vh,5vw);font-weight:600;color:var(--sv);margin-top:2vh}
+#svSpeed small{font-size:.4em;color:#999;font-weight:400;margin-inline-start:.3em}
+#svSpeed.fast{color:#ff5c5c}
+#svMedia{font-size:min(3.8vh,2.2vw);color:#bbb;margin-top:2vh;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #clock{cursor:pointer}
+
+[data-l=minimal] #dock{--ico:calc(var(--ico0,6rem)*1.25)}
+[data-l=driver] #kmh{font-size:calc(13*var(--u))}
 
 /* OBD */
 #obd{display:flex;gap:.8rem;padding:1rem;align-items:center}
@@ -207,7 +218,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 <section class="card off" id="obd"><button id="obdSt"></button></section>
 <section class="card" id="dock"></section>
 
-<div id="saver"><div id="svBox"><div id="svTime" class="num"></div><div id="svDate"></div><div id="svWx"></div></div></div>
+<div id="saver"><div id="svBox"><div id="svTime" class="num"></div><div id="svDate"></div><div id="svWx"></div><div id="svSpeed" class="num"></div><div id="svMedia"></div></div></div>
 
 <div class="sheet" id="drawer">
   <div class="bar"><input id="q"><button id="dClose" data-i="close"></button></div>
@@ -235,7 +246,8 @@ const pad=n=>String(n).padStart(2,"0");
 
 // ---------- language ----------
 const L={
-ar:{darbSet:"إعدادات درب",map:"الخريطة",weather:"الطقس",wall:"الخلفية",anim:"حركة الخلفية",hum:"رطوبة",wind:"كم/س رياح",
+ar:{darbSet:"إعدادات درب",layout:"شكل الواجهة",layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",minimal:"بسيط"},
+  gSaver:"شاشة التوقف (اضغط الساعة)",svColor:"لون الساعة",svShowL:"ما يظهر فيها",svTry:"تجربة شاشة التوقف",date:"التاريخ",map:"الخريطة",weather:"الطقس",wall:"الخلفية",anim:"حركة الخلفية",hum:"رطوبة",wind:"كم/س رياح",
   w:{sun:"مشمس",night:"صافٍ",cloud:"غائم",cloudn:"غائم ليلاً",fog:"ضباب",rain:"ممطر",storm:"عاصفة رعدية",snow:"ثلج",dust:"غبار"},
   wd:{0:"صافٍ",1:"صافٍ غالباً",2:"غائم جزئياً",3:"غائم",45:"ضباب",51:"رذاذ",61:"مطر خفيف",63:"مطر",65:"مطر غزير",71:"ثلج",80:"زخات مطر",95:"عاصفة رعدية",dust:"غبار"},settings:"الإعدادات",close:"إغلاق",newTrip:"رحلة جديدة ↺",kmh:"كم/س",km:"كم",driveTime:"مدة القيادة",topSpeed:"أعلى سرعة",
   media:"الوسائط",nothing:"لا شيء يعمل الآن",mPerm:"اسمح بعرض اسم المقطع",allApps:"كل التطبيقات",search:"ابحث عن تطبيق…",
@@ -250,8 +262,9 @@ ar:{darbSet:"إعدادات درب",map:"الخريطة",weather:"الطقس",wa
   setHome:"اجعل «درب» الواجهة الرئيسية",mediaAccess:"عرض اسم المقطع من التطبيقات",device:"إعدادات الجهاز",reset:"استرجاع الإعدادات الأصلية",
   open:"فتح",yes:"نعم",no:"لا",none:"إيقاف",auto:"تلقائي",S:"صغير",M:"متوسط",L:"كبير",h12:"١٢ ساعة",h24:"٢٤ ساعة",
   clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
-  themes:{night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
-en:{darbSet:"Darb settings",map:"Map",weather:"Weather",wall:"Wallpaper",anim:"Animated wallpaper",hum:"humidity",wind:"km/h wind",
+  themes:{white:"أبيض",night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
+en:{darbSet:"Darb settings",layout:"Layout",layouts:{classic:"Classic",map:"Map first",driver:"Driver",minimal:"Minimal"},
+  gSaver:"Screensaver (tap the clock)",svColor:"Clock color",svShowL:"What it shows",svTry:"Try the screensaver",date:"Date",map:"Map",weather:"Weather",wall:"Wallpaper",anim:"Animated wallpaper",hum:"humidity",wind:"km/h wind",
   w:{sun:"Sunny",night:"Clear night",cloud:"Cloudy",cloudn:"Cloudy night",fog:"Fog",rain:"Rain",storm:"Storm",snow:"Snow",dust:"Dust"},
   wd:{0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",51:"Drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Snow",80:"Showers",95:"Thunderstorm",dust:"Dust"},settings:"Settings",close:"Close",newTrip:"New trip ↺",kmh:"km/h",km:"km",driveTime:"Drive time",topSpeed:"Top speed",
   media:"Media",nothing:"Nothing playing",mPerm:"Allow showing the track title",allApps:"All apps",search:"Search apps…",
@@ -266,15 +279,22 @@ en:{darbSet:"Darb settings",map:"Map",weather:"Weather",wall:"Wallpaper",anim:"A
   setHome:"Make Darb the home screen",mediaAccess:"Show track titles from apps",device:"Device settings",reset:"Reset to defaults",
   open:"Open",yes:"Yes",no:"No",none:"Off",auto:"Auto",S:"Small",M:"Medium",L:"Large",h12:"12-hour",h24:"24-hour",
   clock:"Clock",speed:"Speed",obd:"OBD",next:"Next prayer",
-  themes:{night:"Night",sand:"Sand",olive:"Olive",oled:"Black"}}};
+  themes:{white:"White",night:"Night",sand:"Sand",olive:"Olive",oled:"Black"}}};
 let t=L.ar;
 
 // ---------- settings ----------
 const GAUGES=["rpm","coolant","volt","fuel","load","throttle","intake"];
-const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false,warn:120,wall:"auto",anim:true,safe:10,
+const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false,warn:120,wall:"auto",anim:true,safe:10,layout:"classic",sv:"#ffffff",svShow:["date","weather","speed","media"],
   order:["clock","speed","media","map"],hide:[],gauges:GAUGES.slice()};
 let cfg=Object.assign({},DEF,S.get("cfg",{}));
 cfg.order=cfg.order.concat(DEF.order.filter(c=>!cfg.order.includes(c)));   // cards added in newer versions
+// each layout is a different launcher look; "classic" follows the card order setting
+const LAYOUTS={
+  classic:{},
+  map:{cards:["map","clock","speed","media"],areas:'"map clock clock" "map speed media"',cols:"1.5fr 1fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)"},
+  driver:{cards:["clock","speed","media"],areas:'"clock speed media"',cols:"1fr 1.7fr 1fr"},
+  minimal:{cards:["clock","speed"],areas:'"clock speed"',cols:"1.5fr 1fr",noObd:true}
+};
 const ACCENTS=["","#3fa7ff","#38d39f","#c9b26b","#ff8a3d","#ff5c8a","#a78bfa"];
 const ZOOM={S:.88,M:1,L:1.14},ICO={S:"4.8rem",M:"6rem",L:"7.4rem"};
 
@@ -283,18 +303,21 @@ function applyCfg(){
   t=L[cfg.lang];
   const h=document.documentElement,st=h.style;
   h.lang=cfg.lang;h.dir=cfg.lang==="ar"?"rtl":"ltr";h.dataset.t=cfg.theme;
-  st.setProperty("--z",ZOOM[cfg.z]);st.setProperty("--safe",cfg.safe+"vh");st.setProperty("--ico",ICO[cfg.ico]);
+  st.setProperty("--z",ZOOM[cfg.z]);st.setProperty("--safe",cfg.safe+"vh");st.setProperty("--ico",ICO[cfg.ico]);st.setProperty("--ico0",ICO[cfg.ico]);
   if(cfg.accent){st.setProperty("--ac",cfg.accent);st.setProperty("--ac2",cfg.accent+"2e")}
   else{st.removeProperty("--ac");st.removeProperty("--ac2")}
   document.body.classList.toggle("nolabels",!cfg.labels);
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
   $("q").placeholder=t.search;
   // top cards: order + visibility; the clock gets a little more room
-  const vis=cfg.order.filter(c=>!cfg.hide.includes(c));
-  cfg.order.forEach(c=>{$(c).hidden=!vis.includes(c);$(c).style.order=vis.indexOf(c)});
+  const LY=LAYOUTS[cfg.layout]||LAYOUTS.classic,ts=$("top").style;
+  const vis=(LY.cards||cfg.order).filter(c=>!cfg.hide.includes(c));
+  cfg.order.forEach(c=>{$(c).hidden=!vis.includes(c);$(c).style.order=vis.indexOf(c);$(c).style.gridArea=LY.areas?c:""});
   $("top").hidden=!vis.length;
-  $("top").style.gridTemplateColumns=vis.map(c=>c==="clock"?"1.35fr":"1fr").join(" ");
-  $("obd").hidden=cfg.hide.includes("obd");
+  ts.gridTemplateAreas=LY.areas||"";ts.gridTemplateRows=LY.rows||"minmax(0,1fr)";
+  ts.gridTemplateColumns=LY.cols||vis.map(c=>c==="clock"?"1.35fr":"1fr").join(" ");
+  $("obd").hidden=cfg.hide.includes("obd")||!!LY.noObd;
+  document.documentElement.dataset.l=cfg.layout;
   $("next").hidden=cfg.hide.includes("next");
   applyWall();if(typeof hav==="function")updateMap(!mapLoc);
   buildObd();lastDay="";tick();renderDock();pollMedia();onObdStatus(obdState);
@@ -330,6 +353,7 @@ function buildSettings(){
 
   head("gLook");
   pick("lang",[["ar","العربية"],["en","English"]],"lang");
+  pick("layout",Object.keys(LAYOUTS).map(k=>[k,t.layouts[k]]),"layout",true);
   pick("theme",Object.entries(t.themes),"theme");
   {const c=document.createElement("div");c.className="chips";
    for(const a of ACCENTS){const b=document.createElement("button");b.className="dot"+(a===cfg.accent?" on":"");
@@ -349,6 +373,14 @@ function buildSettings(){
   pick("safe",[0,5,8,10,12,15].map(v=>[v,v?v+"%":t.none]),"safe",false);
   pick("labels",[[true,t.yes],[false,t.no]],"labels");
   pick("h24",[[false,t.h12],[true,t.h24]],"timeFmt");
+
+  head("gSaver");
+  {const c=document.createElement("div");c.className="chips";
+   for(const a of ["#ffffff","#9ec5ff","#7dffb0","#ffcf6b","#ff7a6b"]){const b=document.createElement("button");b.className="dot"+(a===cfg.sv?" on":"");
+     b.style.background=a;b.onclick=()=>{cfg.sv=a;applyCfg()};c.append(b)}
+   row(t.svColor,c)}
+  multi("svShow",["date","weather","speed","media"],"svShowL",true);
+  {const b=document.createElement("button");b.className="opt";b.textContent=t.open;b.onclick=()=>{closeAll();openSaver()};row(t.svTry,b)}
 
   head("gCar");
   {let devs=[];try{devs=JSON.parse(A.obdDevices())}catch(e){}
@@ -503,7 +535,8 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   here=p;S.set("here",here);updateMap();
   if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray();getWeather(true)}    // new city → new prayer times
 };
-function showSpeed(v){$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",cfg.warn>0&&v>cfg.warn)}
+let curSpeed=0;
+function showSpeed(v){curSpeed=v;$("kmh").textContent=Math.round(v);$("kmh").classList.toggle("fast",cfg.warn>0&&v>cfg.warn)}
 $("reset").onclick=()=>{trip={km:0,sec:0,max:0,at:Date.now()};S.set("trip",trip);showTrip()};
 
 // ---------- OBD (ELM327 via Android) ----------
@@ -537,7 +570,9 @@ function pollMedia(){
   const a=m.app&&apps.find(x=>x.p===m.app);
   $("mApp").textContent=a?a.l:t.media;
   $("mPlay").textContent=m.playing?"⏸":"▶";
+  curMedia=m.playing&&m.title?"♪ "+m.title+(m.artist?" — "+m.artist:""):"";
 }
+let curMedia="";
 document.querySelectorAll("#mCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
 $("media").onclick=e=>{if(!e.target.closest("button"))A.open(mediaApp||yt()||"")};
 $("mPerm").onclick=()=>A.settings("media");
@@ -601,11 +636,17 @@ window.onBack=()=>{closeAll();closeSaver()};
 let svMin=-1;
 function saverTick(d){
   if(!$("saver").classList.contains("show"))return;
+  const on=k=>cfg.svShow.includes(k);
+  $("saver").style.setProperty("--sv",cfg.sv);
+  $("svSpeed").hidden=!on("speed");$("svMedia").hidden=!on("media")||!curMedia;
+  $("svSpeed").innerHTML=Math.round(curSpeed)+`<small>${t.kmh}</small>`;$("svSpeed").classList.toggle("fast",cfg.warn>0&&curSpeed>cfg.warn);
+  $("svMedia").textContent=curMedia;
+  $("svDate").hidden=!on("date");
   $("svTime").innerHTML=$("time").textContent+`<small>${$("ampm").textContent}</small>`;
   if(d.getMinutes()!==svMin){            // once a minute: refresh text and move a little
     svMin=d.getMinutes();
     $("svDate").textContent=$("greg").textContent+" · "+$("hijri").textContent;
-    $("svWx").textContent=$("wNow").hidden?"":$("wIcon").textContent+" "+$("wTemp").textContent+"  "+$("wDesc").textContent;
+    $("svWx").textContent=$("wNow").hidden||!on("weather")?"":$("wIcon").textContent+" "+$("wTemp").textContent+"  "+$("wDesc").textContent;
     $("svBox").style.left=(35+Math.random()*30)+"%";$("svBox").style.top=(38+Math.random()*24)+"%";
   }
 }
