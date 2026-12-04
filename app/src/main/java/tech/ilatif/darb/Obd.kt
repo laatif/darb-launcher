@@ -94,12 +94,14 @@ class Obd(private val act: MainActivity) {
         val ways = listOf<Pair<String, () -> BluetoothSocket>>(
             "secure" to { dev.createRfcommSocketToServiceRecord(spp) },
             "insecure" to { dev.createInsecureRfcommSocketToServiceRecord(spp) },
-            "channel 1" to { dev.javaClass.getMethod("createRfcommSocket", Int::class.java).invoke(dev, 1) as BluetoothSocket }
+            "channel 1" to { dev.javaClass.getMethod("createRfcommSocket", Int::class.java).invoke(dev, 1) as BluetoothSocket },
+            "insecure channel 1" to { dev.javaClass.getMethod("createInsecureRfcommSocket", Int::class.java).invoke(dev, 1) as BluetoothSocket }
         )
         var err: Exception? = null
         for ((name, make) in ways) {
             try {
                 log("RFCOMM $name…")
+                Thread.sleep(600) // let the Bluetooth stack settle between attempts (helps cheap ELM327 clones)
                 val s = make(); sock = s
                 deadline = System.currentTimeMillis() + 15000
                 s.connect()
