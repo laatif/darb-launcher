@@ -8,7 +8,10 @@ css.textContent = `
 #glass{display:none;flex:1;min-height:0;flex-direction:column;gap:1rem}
 [data-l=glass] #glass{display:flex}
 [data-l=glass] #top,[data-l=glass] #obd,[data-l=glass] #dock,[data-l=glass] #strip,[data-l=glass] #big{display:none!important}
-[data-l=glass] body{background:radial-gradient(ellipse at 50% 0,#1d2026,#0b0c0f 70%)}
+[data-l=glass] body{background:radial-gradient(ellipse at 50% 0,#1d2026,#0b0c0f 70%)!important}
+[data-l=glass] #wall{display:none!important}
+/* OpenStreetMap tiles turned dark (street names stay in Arabic); Esri dark tiles are the fallback */
+.glDark .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55)}
 .gl{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.09);border-radius:1.8rem;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 .8rem 2rem rgba(0,0,0,.35);position:relative;overflow:hidden;color:#eef0f4}
 #glHead{display:flex;justify-content:space-between;align-items:center;padding:0 1rem;font-size:1.6rem;color:#c9ccd3;direction:ltr}
@@ -26,7 +29,7 @@ css.textContent = `
 .glMe{width:30px;height:30px;border-radius:50%;background:rgba(255,159,10,.25);border:2px solid #ff9f0a;display:grid;place-items:center;box-shadow:0 0 18px rgba(255,159,10,.55)}
 .glMe::after{content:"";width:12px;height:12px;border-radius:50%;background:#30d158;box-shadow:0 0 8px #30d158}
 #glSpeed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;direction:rtl}
-#glSpdN{font-size:7rem;font-weight:700;line-height:1}#glSpdN.fast{color:#ff453a}
+#glSpdN{font-size:6rem;font-weight:700;line-height:1}#glSpdN.fast{color:#ff453a}
 #glSpdU{font-size:1.6rem;color:#9a9ea8}
 #glBars{display:flex;gap:.3rem;margin-top:1rem;direction:ltr;width:86%}
 #glBars i{flex:1;height:2.2rem;border-radius:.3rem;background:rgba(255,255,255,.12)}
@@ -140,8 +143,17 @@ function initMap() {
   const LF = window.L;   // Darb already uses the name "L" for its language table
   const p = (typeof here !== "undefined" && here) || pos;
   map = LF.map("glMapEl", { zoomControl: false, attributionControl: true }).setView([p.lat, p.lng], 16);
-  LF.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+  // OpenStreetMap (made dark with a CSS filter); after a few failed tiles switch to Esri's dark gray canvas
+  const osm = LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
+  let fails = 0, switched = false;
+  osm.on("tileerror", () => {
+    if (switched || ++fails < 4) return;
+    switched = true; map.removeLayer(osm); $("glMapEl").classList.remove("glDark");
+    LF.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "© Esri" }).addTo(map);
+    LF.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
+  });
+  osm.on("tileload", () => fails = 0);
+  $("glMapEl").classList.add("glDark"); osm.addTo(map);
   me = LF.marker([p.lat, p.lng], { icon: LF.divIcon({ className: "", html: '<div class="glMe"></div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map);
   map.on("dragstart", () => follow = false);
   $("glZin").onclick = () => map.zoomIn(); $("glZout").onclick = () => map.zoomOut();

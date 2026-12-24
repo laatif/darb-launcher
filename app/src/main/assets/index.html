@@ -399,7 +399,8 @@ const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false
   order:["clock","speed","media","map"],hide:[],gauges:GAUGES.slice()};
 let cfg=Object.assign({},DEF,S.get("cfg",{}));
 cfg.order=cfg.order.concat(DEF.order.filter(c=>!cfg.order.includes(c)));   // cards added in newer versions
-if(!cfg.glassSet){cfg.layout="glass";cfg.glassSet=1}   // build 13: switch to the new Glass launcher once; the picker can change it back
+if(!cfg.glassSet){cfg.layout="glass";cfg.glassSet=1}
+if(!cfg.safe15){if(cfg.safe<15)cfg.safe=15;cfg.safe15=1}   // build 14: the TS10 A/C bar covers more than 10% of the screen   // build 13: switch to the new Glass launcher once; the picker can change it back
 // each layout is a different launcher look; "classic" follows the card order setting
 // every entry is a full launcher; the picker draws a small schematic preview from "pv" (x,y,w,h boxes on a 16×9 grid, "a" = accent)
 const LAYOUTS={
