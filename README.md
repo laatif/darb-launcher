@@ -13,6 +13,7 @@ Minimal, fast Arabic home screen for landscape Android head units (built for a 1
 - Launcher manager: 9 launchers in one APK with a preview picker — Classic, Map first, Driver, Gauges (round speedometer + RPM), Cockpit (round gauge + curved metal side buttons), Dashboard (side app rail), Big buttons (6 huge driving actions), App tiles, Minimal
 - 5 themes: White, Night, Sand, Olive, Black
 - Screensaver (tap the clock): time, date, weather, live speed, now playing; pick its color and what it shows
+- مساعد درب (Assistant): learned morning/usual trips, remind-me-when-I-arrive, traffic memory, faster-route comparison, speed-bump voice warnings, saved places, car-wash advice (rain/dust forecast), dashboard warning-light guide, fuel & expenses with cost per km — all stored on the head unit
 - Arabic / English interface (switch in Darb settings)
 - Darb settings tile in the dock: theme, accent color, text size, icon size, dock labels, which cards show and their order, which OBD readings show, OBD reader, speed alert, 12/24 h, system bar, reset
 - iOS App Library–style "All apps" icon

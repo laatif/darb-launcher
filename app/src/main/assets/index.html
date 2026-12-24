@@ -347,7 +347,7 @@ const pad=n=>String(n).padStart(2,"0");
 
 // ---------- language ----------
 const L={
-ar:{ck_radio:"راديو",ck_nav:"ملاحة",ck_music:"موسيقى",ck_phone:"هاتف",ck_web:"إنترنت",ck_apps:"تطبيقات",darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
+ar:{aidL:"مساعد درب",ck_radio:"راديو",ck_nav:"ملاحة",ck_music:"موسيقى",ck_phone:"هاتف",ck_web:"إنترنت",ck_apps:"تطبيقات",darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
   layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",cockpit:"قمرة القيادة",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
   lpDesc:{classic:"بطاقات الساعة والسرعة والوسائط والخريطة بترتيبك",map:"خريطة كبيرة وبجانبها الساعة والسرعة والوسائط",driver:"رقم سرعة ضخم في المنتصف",
     gauges:"عداد سرعة دائري مع دورات المحرك من OBD",cockpit:"عداد دائري كبير في المنتصف و٣ أزرار معدنية منحنية على كل جانب",dash:"تطبيقاتك في شريط جانبي، والخريطة والوسائط في المنتصف",
@@ -369,7 +369,7 @@ ar:{ck_radio:"راديو",ck_nav:"ملاحة",ck_music:"موسيقى",ck_phone:"
   open:"فتح",yes:"نعم",no:"لا",none:"إيقاف",auto:"تلقائي",S:"صغير",M:"متوسط",L:"كبير",h12:"١٢ ساعة",h24:"٢٤ ساعة",
   clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
   themes:{white:"أبيض",night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
-en:{ck_radio:"RADIO",ck_nav:"NAVI",ck_music:"MUSIC",ck_phone:"PHONE",ck_web:"INTERNET",ck_apps:"APPS",darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
+en:{aidL:"Assistant",ck_radio:"RADIO",ck_nav:"NAVI",ck_music:"MUSIC",ck_phone:"PHONE",ck_web:"INTERNET",ck_apps:"APPS",darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
   layouts:{classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",cockpit:"Cockpit",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
   lpDesc:{classic:"Clock, speed, media and map cards in your order",map:"Big map with clock, speed and media beside it",driver:"Huge speed number in the middle",
     gauges:"Round speedometer with engine RPM from OBD",cockpit:"Big round speedometer in the middle with 3 curved metal buttons on each side",dash:"Your apps in a side rail, map and media in the middle",
@@ -635,11 +635,11 @@ async function getWeather(force){
   if(!force&&wx&&Date.now()-wx.at<14*60e3)return applyWall();
   try{
     const q=`latitude=${pos.lat.toFixed(3)}&longitude=${pos.lng.toFixed(3)}`;
-    const r=await(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto`)).json();
+    const r=await(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=auto`)).json();
     let dust=0;
     try{dust=(await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=dust`)).json()).current.dust||0}catch(e){}
     wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:!!r.current.is_day,wind:r.current.wind_speed_10m,
-        hi:r.daily.temperature_2m_max[0],lo:r.daily.temperature_2m_min[0],dust,at:Date.now()};
+        hi:r.daily.temperature_2m_max[0],lo:r.daily.temperature_2m_min[0],dust,at:Date.now(),rain:r.daily.precipitation_probability_max||[]};
     S.set("wx",wx);
   }catch(e){}            // offline: keep the last reading
   applyWall();
@@ -669,6 +669,7 @@ window.onLoc=(kmh,lat,lng,acc)=>{
   if(kmh<0&&last)kmh=hav(last,p)/((now-last.t)/3600e3);
   kmh=Math.max(0,kmh||0);
   if(now-obdAt>3000)showSpeed(kmh);                          // OBD speed wins when connected
+  if(window.aidLoc)aidLoc(p,kmh,acc,now);
   if(acc<40){
     if(last&&kmh>3){const dt=(now-last.t)/1000;if(dt<10){trip.km+=hav(last,p);trip.sec+=dt}}
     trip.max=Math.max(trip.max,kmh);last={lat,lng,t:now};
@@ -754,9 +755,10 @@ function loadApps(){
 function renderDock(){
   const pins=S.get("pins",[]);
   $("dock").innerHTML=pins.map(p=>tile(apps.find(a=>a.p===p))).join("")+
+    `<button class="app" id="bAid"><i>🚗</i><span>${t.aidL}</span></button>`+
     `<button class="app" id="allApps">${LIB}<span>${t.allApps}</span></button>`+
     `<button class="app" id="bSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
-  $("allApps").onclick=openDrawer;$("bSet").onclick=openSettings;
+  $("allApps").onclick=openDrawer;$("bSet").onclick=openSettings;$("bAid").onclick=()=>window.openAid&&openAid();
 }
 // "buttons": six huge colored actions; "tiles": a grid of your pinned apps (+ all apps, settings)
 const firstApp=list=>list.map(p=>p==="YOUTUBE"?yt():p).find(p=>p&&apps.some(a=>a.p===p));
@@ -777,7 +779,7 @@ function renderBig(){
       ["nav","🧭","#1e88e5",()=>A.open(firstApp(["com.google.android.apps.maps","com.waze"])||"")],
       ["music","🎵","#e53935",()=>A.open(mediaApp||firstApp(["com.spotify.music","YOUTUBE"])||"")],
       ["phone","📞","#43a047",()=>A.open(firstApp(["com.android.dialer","com.google.android.dialer","com.zjinnova.zlink"])||"")],
-      ["video","▶","#8e24aa",()=>A.open(yt()||"")],
+      ["aidL","🚗","#8e24aa",()=>window.openAid&&openAid()],
       ["apps","▦","#546e7a",openDrawer],
       ["darbSet","⚙","#f4511e",openSettings]];
     big.innerHTML=acts.map(([k,ic,c],i)=>`<button class="bigB" data-i2="${i}" style="background:${c}"><i>${ic}</i>${t[k]||t[k+"L"]}</button>`).join("");
@@ -792,19 +794,19 @@ function renderBig(){
       <div id="ckMid"><div id="ckTime" class="num"></div><div id="ckSub"></div><div id="ckRing"></div>
         <div id="ckMedia"></div><div class="ckCtl"><button data-c="prev">⏮</button><button data-c="play" id="ckPlay">▶</button><button data-c="next">⏭</button></div></div>
       <div class="ckSide ckE">${E3.map((x,i)=>btn(x,i,"e")).join("")}</div>
-      <div class="ckCorner s"><span id="ckTrip" class="num"></span></div><div class="ckCorner e"><button id="ckSet">⚙</button></div>`;
+      <div class="ckCorner s"><span id="ckTrip" class="num"></span></div><div class="ckCorner e"><button id="ckAid">🚗</button><button id="ckSet">⚙</button></div>`;
     $("ckRing").append($("gSvg"));
     big.querySelectorAll(".ckB").forEach(b=>b.onclick=()=>(b.dataset.s==="s"?S3:E3)[b.dataset.n][1]());
     big.querySelectorAll(".ckCtl button").forEach(b=>b.onclick=()=>{A.mediaCmd(b.dataset.c);setTimeout(pollMedia,400)});
-    $("ckMedia").onclick=()=>A.open(mediaApp||yt()||"");$("ckSet").onclick=openSettings;
+    $("ckMedia").onclick=()=>A.open(mediaApp||yt()||"");$("ckSet").onclick=openSettings;$("ckAid").onclick=()=>window.openAid&&openAid();
     ckUpdate();
   }else if(cfg.layout==="tiles"){
     const pins=S.get("pins",[]).map(p=>apps.find(a=>a.p===p)).filter(Boolean);
-    const n=pins.length+2,cols=n<=8?4:n<=12?6:7;big.style.setProperty("--tc",cols);
+    const n=pins.length+3,cols=n<=8?4:n<=12?6:7;big.style.setProperty("--tc",cols);
     big.innerHTML=pins.map(a=>{const src=ic(a.p);return `<button class="tileB" data-p="${a.p}">${src?`<img src="${src}" alt="">`:`<i>${a.l[0]}</i>`}<span>${a.l}</span></button>`}).join("")+
-      `<button class="tileB" id="tAll">${LIB.replace("<svg",'<svg style="width:6rem;height:6rem"')}<span>${t.allApps}</span></button><button class="tileB" id="tSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
+      `<button class="tileB" id="tAll">${LIB.replace("<svg",'<svg style="width:6rem;height:6rem"')}<span>${t.allApps}</span></button><button class="tileB" id="tAid"><i>🚗</i><span>${t.aidL}</span></button><button class="tileB" id="tSet"><i>⚙</i><span>${t.darbSet}</span></button>`;
     big.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>A.open(b.dataset.p));
-    $("tAll").onclick=openDrawer;$("tSet").onclick=openSettings;
+    $("tAll").onclick=openDrawer;$("tSet").onclick=openSettings;$("tAid").onclick=()=>window.openAid&&openAid();
   }else big.innerHTML="";
 }
 
@@ -885,5 +887,6 @@ applyCfg();showTrip();
 setInterval(tick,1000);setInterval(pollMedia,2000);
 getWeather();setInterval(getWeather,15*60e3);
 </script>
+<script src="aid.js"></script>
 </body>
 </html>

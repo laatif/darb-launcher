@@ -86,6 +86,37 @@ class Bridge(private val act: MainActivity) : LocationListener {
         catch (e: Exception) { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    // ---------- voice + notices (work even while another app is on screen) ----------
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var ttsReady = false
+
+    @JavascriptInterface
+    fun speak(text: String) {
+        val t = tts
+        if (t == null) {
+            tts = android.speech.tts.TextToSpeech(act) { st ->
+                ttsReady = st == android.speech.tts.TextToSpeech.SUCCESS
+                if (ttsReady) {
+                    val ar = java.util.Locale("ar")
+                    if (tts?.isLanguageAvailable(ar) ?: -1 >= 0) tts?.language = ar
+                    tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "darb")
+                }
+            }
+        } else if (ttsReady) t.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "darb")
+        toast(text)
+    }
+
+    @JavascriptInterface
+    fun toast(text: String) = act.runOnUiThread {
+        android.widget.Toast.makeText(act, text, android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    /** Opens a navigation / map link (google.navigation:, geo:, https://maps…) in the best app. */
+    @JavascriptInterface
+    fun openUrl(url: String): Boolean = try {
+        act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (e: Exception) { false }
+
     // ---------- immersive ----------
     @JavascriptInterface
     fun getImmersive() = prefs.getBoolean("immersive", false)
