@@ -348,8 +348,8 @@ const pad=n=>String(n).padStart(2,"0");
 // ---------- language ----------
 const L={
 ar:{aidL:"مساعد درب",ck_radio:"راديو",ck_nav:"ملاحة",ck_music:"موسيقى",ck_phone:"هاتف",ck_web:"إنترنت",ck_apps:"تطبيقات",darbSet:"إعدادات درب",layout:"الواجهة",pickTitle:"اختر الواجهة",
-  layouts:{classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",cockpit:"قمرة القيادة",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
-  lpDesc:{classic:"بطاقات الساعة والسرعة والوسائط والخريطة بترتيبك",map:"خريطة كبيرة وبجانبها الساعة والسرعة والوسائط",driver:"رقم سرعة ضخم في المنتصف",
+  layouts:{glass:"زجاجي",classic:"كلاسيكي",map:"الخريطة أولاً",driver:"السائق",gauges:"العدادات",cockpit:"قمرة القيادة",dash:"لوحة القيادة",buttons:"أزرار كبيرة",tiles:"مربعات التطبيقات",minimal:"بسيط"},
+  lpDesc:{glass:"خريطة داكنة كبيرة وعداد رقمي، وتحتها الطقس والصلاة والموسيقى، وشريط أزرار زجاجي",classic:"بطاقات الساعة والسرعة والوسائط والخريطة بترتيبك",map:"خريطة كبيرة وبجانبها الساعة والسرعة والوسائط",driver:"رقم سرعة ضخم في المنتصف",
     gauges:"عداد سرعة دائري مع دورات المحرك من OBD",cockpit:"عداد دائري كبير في المنتصف و٣ أزرار معدنية منحنية على كل جانب",dash:"تطبيقاتك في شريط جانبي، والخريطة والوسائط في المنتصف",
     buttons:"٦ أزرار ضخمة ملونة: ملاحة، موسيقى، هاتف، فيديو — أقل تشتيت أثناء القيادة",tiles:"شبكة مربعات كبيرة لتطبيقاتك المثبتة مع شريط معلومات",minimal:"الساعة والسرعة فقط"},
   nav:"الملاحة",music:"الموسيقى",phone:"الهاتف",video:"الفيديو",apps:"التطبيقات",
@@ -370,8 +370,8 @@ ar:{aidL:"مساعد درب",ck_radio:"راديو",ck_nav:"ملاحة",ck_music:
   clock:"الساعة",speed:"السرعة",obd:"OBD",next:"الصلاة القادمة",
   themes:{white:"أبيض",night:"ليلي",sand:"رملي",olive:"زيتي",oled:"أسود"}},
 en:{aidL:"Assistant",ck_radio:"RADIO",ck_nav:"NAVI",ck_music:"MUSIC",ck_phone:"PHONE",ck_web:"INTERNET",ck_apps:"APPS",darbSet:"Darb settings",layout:"Launcher",pickTitle:"Choose a launcher",
-  layouts:{classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",cockpit:"Cockpit",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
-  lpDesc:{classic:"Clock, speed, media and map cards in your order",map:"Big map with clock, speed and media beside it",driver:"Huge speed number in the middle",
+  layouts:{glass:"Glass",classic:"Classic",map:"Map first",driver:"Driver",gauges:"Gauges",cockpit:"Cockpit",dash:"Dashboard",buttons:"Big buttons",tiles:"App tiles",minimal:"Minimal"},
+  lpDesc:{glass:"Big dark map and digital speed, then weather, prayer and music cards, and a glass dock",classic:"Clock, speed, media and map cards in your order",map:"Big map with clock, speed and media beside it",driver:"Huge speed number in the middle",
     gauges:"Round speedometer with engine RPM from OBD",cockpit:"Big round speedometer in the middle with 3 curved metal buttons on each side",dash:"Your apps in a side rail, map and media in the middle",
     buttons:"6 huge colored buttons: navigation, music, phone, video — least distraction while driving",tiles:"Big tiles for your pinned apps with an info bar",minimal:"Just the clock and speed"},
   nav:"Navigation",music:"Music",phone:"Phone",video:"Video",apps:"Apps",
@@ -399,9 +399,11 @@ const DEF={lang:"ar",theme:"night",accent:"",z:"M",ico:"M",labels:true,h24:false
   order:["clock","speed","media","map"],hide:[],gauges:GAUGES.slice()};
 let cfg=Object.assign({},DEF,S.get("cfg",{}));
 cfg.order=cfg.order.concat(DEF.order.filter(c=>!cfg.order.includes(c)));   // cards added in newer versions
+if(!cfg.glassSet){cfg.layout="glass";cfg.glassSet=1}   // build 13: switch to the new Glass launcher once; the picker can change it back
 // each layout is a different launcher look; "classic" follows the card order setting
 // every entry is a full launcher; the picker draws a small schematic preview from "pv" (x,y,w,h boxes on a 16×9 grid, "a" = accent)
 const LAYOUTS={
+  glass:{noObd:true,pv:"0,0,11.6,5.2a|11.8,0,4.2,5.2|0,5.4,4.4,2.2|4.6,5.4,4.4,2.2|9.2,5.4,5.4,2.2|14.8,5.4,1.2,2.2|0,7.8,2.2,1.2|2.4,7.8,13.6,1.2"},
   classic:{pv:"0,0,5,5.5|5.2,0,3.5,5.5|8.9,0,3.5,5.5|12.6,0,3.4,5.5|0,5.8,16,1.2|0,7.2,16,1.8a"},
   map:{cards:["map","clock","speed","media"],areas:'"map clock clock" "map speed media"',cols:"1.5fr 1fr 1fr",rows:"minmax(0,1fr) minmax(0,1fr)",
     pv:"0,0,6.6,5.5a|6.8,0,9.2,2.7|6.8,2.8,4.5,2.7|11.5,2.8,4.5,2.7|0,5.8,16,1.2|0,7.2,16,1.8"},
@@ -443,7 +445,7 @@ function applyCfg(){
   applyWall();if(typeof hav==="function")updateMap(!mapLoc);
   buildObd();lastDay="";tick();renderDock();pollMedia();onObdStatus(obdState);
   if($("set").classList.contains("show"))buildSettings();
-  renderBig();buildGauge();
+  renderBig();buildGauge();if(window.glassApply)glassApply();
   fit();
 }
 // shrink the top cards' contents until nothing overflows (screens and settings vary)
@@ -675,7 +677,7 @@ window.onLoc=(kmh,lat,lng,acc)=>{
     trip.max=Math.max(trip.max,kmh);last={lat,lng,t:now};
   }
   trip.at=now;S.set("trip",trip);showTrip();
-  here=p;S.set("here",here);updateMap();
+  here=p;S.set("here",here);updateMap();if(window.glassLoc)glassLoc(lat,lng);
   if(hav(pos,p)>20){pos=p;S.set("pos",pos);renderPray();getWeather(true)}    // new city → new prayer times
 };
 let curSpeed=0;
@@ -887,6 +889,9 @@ applyCfg();showTrip();
 setInterval(tick,1000);setInterval(pollMedia,2000);
 getWeather();setInterval(getWeather,15*60e3);
 </script>
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
+<script src="glass.js"></script>
 <script src="aid.js"></script>
 </body>
 </html>
